@@ -80,7 +80,7 @@ encamp desktop config-user
 
 ### encamp secrets
 
-Keeps every machine secret in one `pass` store encrypted to your GnuPG key, readable by CLI apps and systemd user services while gpg-agent holds the passphrase, and mirrored to Bitwarden. See the [secrets guide](docs/guides/secrets.md).
+Keeps every machine secret in one `pass` store encrypted to your GnuPG key, readable by CLI apps and systemd user services while gpg-agent holds the passphrase. See the [secrets guide](docs/guides/secrets.md).
 
 ```
 encamp secrets <command>
@@ -88,11 +88,9 @@ encamp secrets <command>
 
 | Command | Description |
 |---|---|
-| `init [--key <fingerprint>] [--no-bw]` | Set up the key and the store, unlock it, and log in to Bitwarden |
+| `init [--key <fingerprint>]` | Set up the key and the store, and unlock it |
 | `unlock` | Cache the key's passphrase in gpg-agent (once after each reboot) |
-| `status` | Show the key, whether the store is unlocked, the store, and Bitwarden |
-| `push [--dry-run] [--folder <name>]` | Make a Bitwarden folder mirror the store (create, update, delete notes) |
-| `restore [--dry-run] [--force] [--folder <name>]` | Create store entries from the Bitwarden mirror; with `--force`, also overwrite ones that differ |
+| `status` | Show the key, whether the store is unlocked, and the store |
 
 ### encamp-sync
 
@@ -133,7 +131,7 @@ See [docs/guides/](docs/guides/) for instructions on how to perform some manual 
 - [GPG agent, pass, and keyring](docs/guides/gpg-agent-pass-keyring.md)
 - [Niri with DankMaterialShell](docs/guides/niri-with-dmr.md)
 - [Neovim plugins](docs/guides/nvim-plugins.md)
-- [Secrets: pass, gpg-agent, and Bitwarden](docs/guides/secrets.md)
+- [Secrets: pass and gpg-agent](docs/guides/secrets.md)
 - [SSH agent](docs/guides/ssh-agent.md)
 - [tmux plugins](docs/guides/tmux-plugins.md)
 

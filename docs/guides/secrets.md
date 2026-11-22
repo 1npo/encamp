@@ -1,6 +1,6 @@
-# Secrets: pass, gpg-agent, and Bitwarden
+# Secrets: pass and gpg-agent
 
-Every machine secret (API keys, cloud keys, app tokens) lives in one `pass` store, encrypted to your GnuPG key. Your CLI apps and systemd user services read it with `pass show` while gpg-agent holds your key's passphrase. Bitwarden keeps a mirror of the store for recovery and for reading secrets on other devices.
+Every machine secret (API keys, cloud keys, app tokens) lives in one `pass` store, encrypted to your GnuPG key. Your CLI apps and systemd user services read it with `pass show` while gpg-agent holds your key's passphrase.
 
 ## Contents
 
@@ -11,7 +11,6 @@ Every machine secret (API keys, cloud keys, app tokens) lives in one `pass` stor
 - [Use secrets from CLI apps](#use-secrets-from-cli-apps)
 - [Use secrets from systemd services](#use-secrets-from-systemd-services)
 - [gpg-agent](#gpg-agent)
-- [Mirror to Bitwarden](#mirror-to-bitwarden)
 - [Move existing secret files into pass](#move-existing-secret-files-into-pass)
 - [More hosts, a new machine, or a lost key](#more-hosts-a-new-machine-or-a-lost-key)
 - [Who can read what](#who-can-read-what)
@@ -26,8 +25,6 @@ flowchart LR
     cli[CLI apps] -- "pass show" --> store[("pass store<br/>~/.password-store")]
     svc[systemd user services] -- "pass show" --> store
     store -. "decrypts through" .-> agent
-    store -- "encamp secrets push" --> mirror[("Bitwarden<br/>folder: pass")]
-    mirror -- "encamp secrets restore" --> store
 ```
 
 | Piece | What it is | Where it lives |
@@ -35,12 +32,11 @@ flowchart LR
 | GnuPG key | Your personal key. Every entry is encrypted to it. | `~/.gnupg` |
 | gpg-agent | Caches the key's passphrase, so apps and services can decrypt without asking. | started on demand by `gpg-agent.socket` |
 | `pass` store | One encrypted file per secret. | `~/.password-store` |
-| Bitwarden mirror | One secure note per entry. | the `pass` folder in your vault |
 
 ## Set up a host
 
 ```sh
-encamp base all          # installs pass, jq, and bw; stows ~/.gnupg/gpg-agent.conf
+encamp base all          # installs pass; stows ~/.gnupg/gpg-agent.conf
 encamp secrets init
 ```
 
@@ -50,7 +46,6 @@ encamp secrets init
 2. Creates the store with `pass init <key>` if there is none, or checks that the existing store is encrypted to that key.
 3. Warns if gpg-agent would forget the passphrase within a day (the stowed `gpg-agent.conf` is missing).
 4. Unlocks the store (see [After a reboot](#after-a-reboot)).
-5. Runs `bw login` if the Bitwarden CLI is logged out (skip with `--no-bw`).
 
 ```sh
 encamp secrets status
@@ -60,7 +55,6 @@ encamp secrets status
 ===> GnuPG key: 74249E7EE2F75B0A5E0217A824CF68B8E2732D1E
 ===> Unlocked: yes (gpg-agent keeps it up to 400 days)
 ===> pass store: /home/nick/.password-store (11 entries)
-===> Bitwarden CLI: locked
 ```
 
 ## After a reboot
@@ -86,8 +80,6 @@ pass ls
 ```
 
 Most apps use only the first line of an entry; later lines are notes (the `pass` convention). Store whole files (JSON keys, token files) as multi-line entries named after the file.
-
-Then update the mirror: `encamp secrets push`.
 
 ## Use secrets from CLI apps
 
@@ -140,26 +132,6 @@ pinentry-program /usr/bin/pinentry-curses
 - Check the values gpg-agent is using: `gpgconf --list-options gpg-agent | grep cache-ttl`.
 - Debian starts gpg-agent from `gpg-agent.socket` on first use; no unit of your own is needed.
 
-## Mirror to Bitwarden
-
-The mirror is a Bitwarden folder (`pass` by default) with one secure note per entry. The note's name and its hidden `pass_path` field are the entry path, and its notes are the entry's text.
-
-```sh
-encamp secrets push --dry-run      # what push would change
-encamp secrets push                # make the folder match the store
-encamp secrets restore --dry-run   # what restore would change
-encamp secrets restore             # create entries missing from the store
-encamp secrets restore --force     # also overwrite entries that differ
-```
-
-- `push` creates, updates, and deletes notes so the folder matches the store exactly. Deleted notes go to the Bitwarden trash for 30 days. Items you add to the folder by hand (no `pass_path` field) are left alone, but keep the folder for the mirror only.
-- `restore` never deletes anything from the store.
-- It asks for your master password when the vault is locked. For several runs in a row: `export BW_SESSION="$(bw unlock --raw)"`, then `bw lock` when done.
-- Run `push` after changing secrets, including after an app writes to the store. It is interactive on purpose: no service holds your Bitwarden master password.
-- Entry text travels only through pipes, never through command-line arguments or temporary files.
-- Limits: text entries only, at most about 7,000 characters each (Bitwarden caps encrypted notes at 10,000). Longer entries are reported and skipped; the rest are mirrored.
-- `--folder <name>` (or `PASS_BW_FOLDER`) uses a different folder.
-
 ## Move existing secret files into pass
 
 For each plain-text secret file (API key files, cloud key JSON, token files):
@@ -167,7 +139,6 @@ For each plain-text secret file (API key files, cloud key JSON, token files):
 ```sh
 pass insert -m gcp/home-key.json < ~/path/to/key.json
 pass show gcp/home-key.json | cmp - ~/path/to/key.json && shred -u ~/path/to/key.json
-encamp secrets push
 ```
 
 Then point the app at `pass show gcp/home-key.json` instead of the file.
@@ -180,19 +151,18 @@ Back up your GnuPG key once, somewhere offline (a USB stick in a safe, or paper 
 gpg --export-secret-keys --armor <fingerprint> > personal-key.asc
 ```
 
-On another host, import the key, then get the store from git or from Bitwarden:
+On another host, import the key and clone the store:
 
 ```sh
 gpg --import personal-key.asc
 echo "<fingerprint>:6:" | gpg --import-ownertrust
-git clone <remote> ~/.password-store     # see pass-git.md; or skip this and restore below
+git clone <remote> ~/.password-store     # see pass-git.md
 encamp secrets init
-encamp secrets restore                    # only if you didn't clone
 ```
 
 Keep several hosts in step with git ([pass with git](pass-git.md)): `pass git push` on the host where you changed a secret, `pass git pull` on the others.
 
-If the key is lost, the Bitwarden mirror still has every secret: move the old store aside, run `encamp secrets init` (it creates a new key and store), then `encamp secrets restore`.
+Without the key, nothing in the store can be decrypted, so keep the offline backup current. If you only lost the store, clone it again or restore it from a backup of `~/.password-store`.
 
 ## Who can read what
 
@@ -204,7 +174,6 @@ If the key is lost, the Bitwarden mirror still has every secret: move the old st
 | Other users on the host | Nothing: the store and `~/.gnupg` are yours only, and the cached passphrase is in your gpg-agent. |
 | Root on the host, while unlocked | Everything (root can use your gpg-agent). |
 | Someone with a copy of your disk or backups | Nothing without your passphrase. |
-| Your Bitwarden account | Everything in the mirror, behind your master password. |
 
 ## Troubleshooting
 
@@ -216,22 +185,16 @@ If the key is lost, the Bitwarden mirror still has every secret: move the old st
 | No passphrase prompt over SSH | pinentry has no terminal. `encamp secrets unlock` sets one up; for plain `pass` use `export GPG_TTY=$(tty)` and `gpg-connect-agent updatestartuptty /bye`. |
 | `no secret key for <id> (from .../.gpg-id)` | The store is encrypted to a key that isn't in this keyring. Import it (see [More hosts](#more-hosts-a-new-machine-or-a-lost-key)). |
 | `several secret keys` | Choose one: `encamp secrets init --key <fingerprint>`. |
-| `Bitwarden is not logged in` | Run `bw login`. |
-| `<entry> is N characters; Bitwarden notes hold about 7000` | Too large for the mirror. It stays in the store (and in git); keep another copy offline if you need one. |
 
 ## Reference
 
 | Command | Does |
 |---|---|
-| `encamp secrets init [--key FPR] [--no-bw]` | Set up the key, the store, and Bitwarden login; unlock. Safe to repeat. |
+| `encamp secrets init [--key FPR]` | Set up the key and the store; unlock. Safe to repeat. |
 | `encamp secrets unlock` | Cache the passphrase in gpg-agent (after each reboot). |
-| `encamp secrets status` | Key, lock state, store size, Bitwarden CLI state. |
-| `encamp secrets push [--dry-run] [--folder NAME]` | Make the Bitwarden folder match the store (`--dry-run`: only show what would change). |
-| `encamp secrets restore [--dry-run] [--force] [--folder NAME]` | Write the mirror into the store. |
+| `encamp secrets status` | Key, lock state, and store size. |
 
 | Variable | Used by | Default |
 |---|---|---|
 | `PASSWORD_STORE_DIR` | `pass`, `encamp secrets` | `~/.password-store` |
 | `PASSWORD_STORE_GPG_OPTS` | `pass` | unset; set `--pinentry-mode=error` in services |
-| `PASS_BW_FOLDER` | `encamp secrets push`, `restore` | `pass` |
-| `BW_SESSION` | `encamp secrets push`, `restore` | unset: asks for your master password |
