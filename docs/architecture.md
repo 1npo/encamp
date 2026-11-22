@@ -46,7 +46,7 @@ encamp/
     │   ├── install_app.sh      # Functions for installing specific applications
     │   ├── install_configs.sh  # Functions for installing user and system configurations
     │   ├── install_services.sh # Functions that enable user- and system-level systemd services
-    │   └── secrets.sh          # encamp secrets: the pass store, gpg-agent unlock, Bitwarden mirror
+    │   └── secrets.sh          # encamp secrets: the pass store and gpg-agent unlock
     └── targets/
         ├── base.sh
         ├── desktop.sh
