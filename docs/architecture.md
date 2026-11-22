@@ -37,7 +37,7 @@ encamp/
 │   ├── guides/                 # Step-by-step setup guides
 │   └── *.md                    # Project documentation (this file and others)
 └── scripts/
-    ├── main.sh                 # Entry point: encamp <target> <module>
+    ├── main.sh                 # Entry point: encamp <target> <module>, encamp secrets <command>
     ├── sync.sh                 # Sync tool: encamp-sync push|pull
     ├── settings.sh             # User-adjustable settings
     └── lib/
@@ -45,7 +45,8 @@ encamp/
     │   ├── install_via.sh      # Functions for installing apps via package managers
     │   ├── install_app.sh      # Functions for installing specific applications
     │   ├── install_configs.sh  # Functions for installing user and system configurations
-    │   └── install_services.sh # Functions that enable user- and system-level systemd services
+    │   ├── install_services.sh # Functions that enable user- and system-level systemd services
+    │   └── secrets.sh          # encamp secrets: the pass store, gpg-agent unlock, Bitwarden mirror
     └── targets/
         ├── base.sh
         ├── desktop.sh
@@ -59,7 +60,8 @@ encamp/
 1. `install.sh` is run once on a new machine. It clones the repository to `SHARE_DIR` and creates the following symlinks:
     - `main.sh` -> `~/.local/bin/encamp`
     - `sync.sh` -> `~/.local/binencamp-sync`
-2. `encamp <target> <module>` does the following:
+2. `encamp secrets <command>` sources `lib/secrets.sh`, runs the command, and exits. It doesn't take a target, and it doesn't record one in the state file. See [the secrets guide](guides/secrets.md).
+3. `encamp <target> <module>` does the following:
     1. Sources `settings.sh` and `lib/utils.sh`
     2. Validates user inputs or prints usage information
     3. Caches a list of targets deployed on this machine
