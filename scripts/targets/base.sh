@@ -48,6 +48,7 @@ packages() {
         cmake
         git
         figlet
+        minisign
     )
     local PACKAGES_CARGO=(
         vivid

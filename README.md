@@ -78,6 +78,22 @@ Apply desktop-specific user configurations only:
 encamp desktop config-user
 ```
 
+### encamp secrets
+
+Keeps every machine secret in one `pass` store encrypted to your GnuPG key, readable by CLI apps and systemd user services while gpg-agent holds the passphrase, and mirrored to Bitwarden. See the [secrets guide](docs/guides/secrets.md).
+
+```
+encamp secrets <command>
+```
+
+| Command | Description |
+|---|---|
+| `init [--key <fingerprint>] [--no-bw]` | Set up the key and the store, unlock it, and log in to Bitwarden |
+| `unlock` | Cache the key's passphrase in gpg-agent (once after each reboot) |
+| `status` | Show the key, whether the store is unlocked, the store, and Bitwarden |
+| `push [--dry-run] [--folder <name>]` | Make a Bitwarden folder mirror the store (create, update, delete notes) |
+| `restore [--dry-run] [--force] [--folder <name>]` | Create store entries from the Bitwarden mirror; with `--force`, also overwrite ones that differ |
+
 ### encamp-sync
 
 Synchronizes user configurations with the git remote.
@@ -114,11 +130,10 @@ See [docs/](docs/) for reference materials to help you understand and maintain t
 
 See [docs/guides/](docs/guides/) for instructions on how to perform some manual setups.
 
-- [Bitwarden with pass](docs/guides/bitwarden-with-pass.md)
 - [GPG agent, pass, and keyring](docs/guides/gpg-agent-pass-keyring.md)
-- [GPG agent](docs/guides/gpg-agent.md)
 - [Niri with DankMaterialShell](docs/guides/niri-with-dmr.md)
 - [Neovim plugins](docs/guides/nvim-plugins.md)
+- [Secrets: pass, gpg-agent, and Bitwarden](docs/guides/secrets.md)
 - [SSH agent](docs/guides/ssh-agent.md)
 - [tmux plugins](docs/guides/tmux-plugins.md)
 
@@ -143,3 +158,4 @@ The tasks listed below were performed by or with the aid of a LLM (Claude Sonnet
       - `install_proton_bridge`
     - The method used in the header of all scripts to safely import the library scripts
     - The `run_step` function in `scripts/lib/utils.sh`
+- Writing the secrets tooling and its guide (Claude Opus 5.5, Claude Code): `encamp secrets` (`scripts/lib/secrets.sh`), `tests/secrets.bats`, and `docs/guides/secrets.md`

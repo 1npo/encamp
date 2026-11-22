@@ -30,6 +30,7 @@ MODULES_STRING=$((IFS=","; echo "${MODULES[*]}") | sed 's/,/, /g')
 if [ $# -lt 1 ]; then
     log ""
     log "Usage: $0 [target] <module>"
+    log "       $0 secrets <command>  (run: $0 secrets help)"
     log ""
     log "Available targets: ${TARGETS_STRING}"
     log "Available modules: ${MODULES_STRING}"
@@ -37,6 +38,10 @@ if [ $# -lt 1 ]; then
     log "Example: $0 base all"
     exit 1
 fi
+
+case "$1" in
+    secrets) shift; source "${SCRIPT_DIR}/lib/secrets.sh"; secrets_main "$@"; exit $? ;;
+esac
 
 TARGET="${1:-base}"
 MODULE="${2:-all}"
