@@ -5,6 +5,9 @@ Documentation=https://github.com/1npo/jev-gmail-labeler
 [Service]
 Type=simple
 EnvironmentFile=%h/.config/jev-gmail-labeler/env
+# User units can't order after network-online.target, so wait for DNS instead.
+ExecStartPre=/bin/sh -c 'until getent hosts oauth2.googleapis.com >/dev/null; do sleep 3; done'
+TimeoutStartSec=infinity
 ExecStart=%h/.local/bin/jev-gmail-labeler listen
 Restart=on-failure
 RestartSec=10
