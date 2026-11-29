@@ -141,6 +141,24 @@ install_gcloud() (
     gcloud --version
 )
 
+install_goldman() (
+    # Installs goldman as a uv tool (~/.local/bin/goldman), which is where its systemd units expect it.
+    # Re-running pulls the latest checkout and reinstalls.
+    local repo_url="git@github.com:1npo/goldman.git"
+    local src_dir="${SHARE_DIR}/goldman"
+
+    command -v uv &>/dev/null || { log "Error: uv is required to install goldman"; return 1; }
+
+    if [[ -d "${src_dir}/.git" ]]; then
+        git -C "$src_dir" pull --ff-only
+    else
+        git clone "$repo_url" "$src_dir"
+    fi
+    cd "$src_dir"
+    uv tool install --reinstall .
+    goldman --version
+)
+
 install_noctalia() {
     wget https://pkg.noctalia.dev/deb/nickh-archive-keyring.deb && sudo dpkg -i nickh-archive-keyring.deb
     sudo wget -O /etc/apt/sources.list.d/noctalia-trixie.sources https://pkg.noctalia.dev/deb/noctalia-trixie.sources
