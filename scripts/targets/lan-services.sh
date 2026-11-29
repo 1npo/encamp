@@ -36,10 +36,11 @@ packages() {
     run_step install_proton_bridge proton-bridge
     run_step install_ubooquity
     run_step install_gcloud
+    run_step install_goldman
 }
 
 config_user() {
-    local CONFIGS=(cannalerts jev-gmail-labeler)
+    local CONFIGS=(cannalerts jev-gmail-labeler goldman)
     run_step install_user_configs "" "${CONFIGS[@]}"
 }
 
