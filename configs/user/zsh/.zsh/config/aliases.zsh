@@ -8,7 +8,7 @@ alias la="ls -A"
 alias lla="ll -A"
 
 alias grep="grep --color=auto"
-alias tmux="TERM=\"screen-256color\" tmux -2"
+alias tmux="tmux -2"
 
 alias m="uv run --project $HOME/dev/projects/cmg-util cmg-util"
 alias figlet="figlet -d $HOME/.local/share/figlet"
