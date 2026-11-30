@@ -1,0 +1,14 @@
+set $bg_dim    #282828
+set $bg        #32302f
+set $bg_alt    #3c3836
+set $outline   #504945
+set $grey      #928374
+set $fg        #ddc7a1
+set $fg_bright #ebdbb2
+set $red       #ea6962
+set $orange    #e78a4e
+set $yellow    #d8a657
+set $green     #a9b665
+set $aqua      #89b482
+set $blue      #7daea3
+set $purple    #d3869b
