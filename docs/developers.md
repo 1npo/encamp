@@ -110,7 +110,7 @@ Tests live in the `tests/` directory. Each file covers one script or library mod
 | `settings.bats` | `TARGETS` array, directory variables, directory creation |
 | `main.bats` | `encamp` CLI — argument validation and state file recording |
 | `sync.bats` | `encamp-sync` CLI — push/pull behavior |
-| `install.bats` | `install.sh` bootstrap — missing prerequisites, cloning and updating, symlinks |
+| `install.bats` | `install.sh` bootstrap — cloning, symlinks |
 | `secrets.bats` | `encamp secrets` (`lib/secrets.sh`) — init, unlock, status |
 
 Shared setup helpers are in `tests/test_helper.bash`, which every test file loads.
