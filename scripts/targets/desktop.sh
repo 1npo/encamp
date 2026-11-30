@@ -23,6 +23,7 @@ packages() {
         qbittorrent
         vlc
         feh
+        dmenu
         fuzzel
         sway
         wlgreet
