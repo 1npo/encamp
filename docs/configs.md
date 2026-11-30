@@ -26,6 +26,10 @@ User configs are dotfiles managed with [GNU Stow](https://www.gnu.org/software/s
 
 Each target's `config_user` function lists which packages to stow for that machine type. Running `encamp <target> config-user` calls `stow --restow` on each package idempotently, which updates the symlinks to reflect the current state of the repo.
 
+`~/.claude` is a single symlink to the `claude` package's `.claude/`, so Claude Code stores its credentials, chat history, and other private files inside the repo. `.gitignore` ignores everything there except `skills/`, and also ignores `skills/synced/`. A new skill in `~/.claude/skills` shows up in Git automatically.
+
+Stow creates this single symlink only if `~/.claude` doesn't exist yet. On a new machine, run `config-user` before starting Claude Code.
+
 ### Adding or modifying user configurations
 
 1. Add or edit files inside the appropriate package directory under `configs/user/`
