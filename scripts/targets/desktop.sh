@@ -23,7 +23,6 @@ packages() {
         qbittorrent
         vlc
         feh
-        steam
         fuzzel
         sway
     )
@@ -31,6 +30,7 @@ packages() {
     run_step install_via_apt    ""          "${PACKAGES_APT[@]}"
     run_step install_kitty      kitty
     run_step install_vscode     code
+    run_step install_steam      steam
     run_step install_obsidian   obsidian
     run_step install_noctalia   noctalia
     run_step install_greetd     greetd
