@@ -53,9 +53,9 @@ teardown() {
 
 # --- install_system_configs ---
 
-@test "install_system_configs returns 1 when no host config dir exists" {
+@test "install_system_configs logs and skips when no host config dir exists" {
     run install_system_configs
-    [ "$status" -eq 1 ]
+    [ "$status" -eq 0 ]
     [[ "$output" =~ "Error: no system configs found" ]]
 }
 
