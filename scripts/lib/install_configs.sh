@@ -28,8 +28,8 @@ install_system_configs() {
     local host=$(hostname -s)
 
     if [ ! -d "${configs_dir}/${host}" ]; then
-        log "Error: no system configs found for host '${host}' in ${configs_dir}"
-        return 1
+        log "Error: no system configs found for host '${host}' in ${configs_dir}, skipping."
+        return 0
     fi
 
     _copy_dir() {
