@@ -12,6 +12,7 @@ This is a personal project - read the contents before running these scripts on y
   - [Usage](#usage)
     - [encamp](#encamp-1)
       - [Examples](#examples)
+    - [encamp guides](#encamp-guides)
     - [encamp-sync](#encamp-sync)
       - [Examples](#examples-1)
   - [Documentation](#documentation)
@@ -91,6 +92,22 @@ encamp secrets <command>
 | `init [--key <fingerprint>]` | Set up the key and the store, and unlock it |
 | `unlock` | Cache the key's passphrase in gpg-agent (once after each reboot) |
 | `status` | Show the key, whether the store is unlocked, and the store |
+
+### encamp guides
+
+Browse and read the Markdown guides in `docs/guides/` from the terminal. It needs `fzf` and `glow`, which the `base` target installs.
+
+```
+encamp guides [list|<name>]
+```
+
+| Command | Description |
+|---|---|
+| *(none)* | Open the browser: a fuzzy-searchable list with a rendered preview. Enter reads the guide in a pager |
+| `list` | Print the guide names |
+| `<name>` | Read one guide in the pager, e.g. `encamp guides secrets` |
+
+In the browser, type to filter, `ctrl-/` toggles the preview, and `ctrl-d`/`ctrl-u` scroll it. Set `GLOW_STYLE` (default `dark`) to change the theme.
 
 ### encamp-sync
 

@@ -11,6 +11,14 @@ source "${SCRIPT_DIR}/lib/utils.sh"
 trap cleanup INT
 trap cleanup SIGINT
 
+# 'guides' is interactive, so dispatch it before the startup banner
+if [[ "${1:-}" == "guides" ]]; then
+    shift
+    source "${SCRIPT_DIR}/lib/guides.sh"
+    guides_main "$@"
+    exit $?
+fi
+
 log "Starting encamp v${VERSION}"
 
 MODULES=(
@@ -31,6 +39,7 @@ if [ $# -lt 1 ]; then
     log ""
     log "Usage: $0 [target] <module>"
     log "       $0 secrets <command>  (run: $0 secrets help)"
+    log "       $0 guides [list|<name>]"
     log ""
     log "Available targets: ${TARGETS_STRING}"
     log "Available modules: ${MODULES_STRING}"

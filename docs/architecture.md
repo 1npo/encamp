@@ -37,7 +37,7 @@ encamp/
 │   ├── guides/                 # Step-by-step setup guides
 │   └── *.md                    # Project documentation (this file and others)
 └── scripts/
-    ├── main.sh                 # Entry point: encamp <target> <module>, encamp secrets <command>
+    ├── main.sh                 # Entry point: encamp <target> <module>, encamp secrets <command>, encamp guides
     ├── sync.sh                 # Sync tool: encamp-sync push|pull
     ├── settings.sh             # User-adjustable settings
     └── lib/
@@ -46,6 +46,7 @@ encamp/
     │   ├── install_app.sh      # Functions for installing specific applications
     │   ├── install_configs.sh  # Functions for installing user and system configurations
     │   ├── install_services.sh # Functions that enable user- and system-level systemd services
+    │   ├── guides.sh           # encamp guides: fzf/glow browser for docs/guides
     │   └── secrets.sh          # encamp secrets: the pass store and gpg-agent unlock
     └── targets/
         ├── base.sh
@@ -61,7 +62,8 @@ encamp/
     - `main.sh` -> `~/.local/bin/encamp`
     - `sync.sh` -> `~/.local/binencamp-sync`
 2. `encamp secrets <command>` sources `lib/secrets.sh`, runs the command, and exits. It doesn't take a target, and it doesn't record one in the state file. See [the secrets guide](guides/secrets.md).
-3. `encamp <target> <module>` does the following:
+3. `encamp guides [list|<name>]` sources `lib/guides.sh` before the startup banner (it's interactive), opens the fzf/glow browser or renders one guide, and exits. It doesn't take a target or touch the state file.
+4. `encamp <target> <module>` does the following:
     1. Sources `settings.sh` and `lib/utils.sh`
     2. Validates user inputs or prints usage information
     3. Caches a list of targets deployed on this machine
