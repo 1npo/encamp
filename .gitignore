@@ -33,3 +33,6 @@ credentials.json
 # systemd
 *.wants/
 
+
+# nvim: lazy.nvim lockfile
+**/lazy-lock.json
