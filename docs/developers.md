@@ -25,6 +25,7 @@ encamp/
 ├── VERSION             # Version string
 ├── configs/
 │   ├── user/           # Dotfiles as stow packages
+│   ├── greetd/         # Greeter config, installed by the desktop target
 │   └── system/
 │       ├── _base/      # Applied to every host
 │       └── <hostname>/ # Applied only to that host

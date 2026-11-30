@@ -25,6 +25,7 @@ packages() {
         feh
         fuzzel
         sway
+        wlgreet
     )
 
     run_step install_via_apt    ""          "${PACKAGES_APT[@]}"
@@ -33,7 +34,7 @@ packages() {
     run_step install_steam      steam
     run_step install_obsidian   obsidian
     run_step install_noctalia   noctalia
-    run_step install_greetd     greetd
+    run_step install_greetd     ""
 }
 
 config_user() {

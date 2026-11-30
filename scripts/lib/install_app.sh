@@ -178,20 +178,23 @@ install_noctalia() {
 }
 
 install_greetd() {
-    cargo install --git https://github.com/kennylevinsen/greetd.git greetd agreety
-    sudo useradd -M -G video greeter
-    sudo chmod -R go+r /etc/greetd
-    sudo systemctl enable --now greetd
+    # Debian's package, not a cargo build: it also ships the systemd unit, PAM files,
+    # a default /etc/greetd/config.toml and the _greetd user. The greeter is wlgreet.
+    install_via_apt greetd || return 1
+    sudo usermod -aG video _greetd || return 1
+    sudo install -m 644 "${SHARE_DIR}/configs/greetd/config.toml" /etc/greetd/config.toml || return 1
+
+    # --force repoints display-manager.service from SDDM (installed with kde-plasma-desktop).
+    # No --now: starting greetd here could disrupt the running session. It starts at next boot.
+    sudo systemctl enable --force greetd || return 1
 
     # If we don't do this, the greetd will start its own audio stack before it's ready, because we have linger turned on.
-    sudo -u _greetd mkdir -p /var/lib/greetd/.config/systemd/user
-    sudo -u _greetd ln -sf /dev/null /var/lib/greetd/.config/systemd/user/pipewire.service
-    sudo -u _greetd ln -sf /dev/null /var/lib/greetd/.config/systemd/user/pipewire.socket
-    sudo -u _greetd ln -sf /dev/null /var/lib/greetd/.config/systemd/user/pipewire-pulse.service
-    sudo -u _greetd ln -sf /dev/null /var/lib/greetd/.config/systemd/user/pipewire-pulse.socket
-    sudo -u _greetd ln -sf /dev/null /var/lib/greetd/.config/systemd/user/wireplumber.service
-    sudo -u _greetd ln -sf /dev/null /var/lib/greetd/.config/systemd/user/filter-chain.service
-    sudo -u _greetd ln -sf /dev/null /var/lib/greetd/.config/systemd/user/pulseaudio.service
-    sudo -u _greetd ln -sf /dev/null /var/lib/greetd/.config/systemd/user/pulseaudio.socket
-    sudo -u _greetd ls -l /var/lib/greetd/.config/systemd/user
+    local unit_dir=/var/lib/greetd/.config/systemd/user
+    local unit
+    sudo -u _greetd mkdir -p "$unit_dir" || return 1
+    for unit in pipewire.service pipewire.socket pipewire-pulse.service pipewire-pulse.socket \
+        wireplumber.service filter-chain.service pulseaudio.service pulseaudio.socket; do
+        sudo -u _greetd ln -sf /dev/null "${unit_dir}/${unit}" || return 1
+    done
+    sudo -u _greetd ls -l "$unit_dir"
 }

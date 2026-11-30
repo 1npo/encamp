@@ -1,3 +1,9 @@
+# claude: ~/.claude holds credentials, chat history, and other private state.
+# Ignore everything there except the skills, so new files are ignored by default.
+configs/user/claude/.claude/*
+!configs/user/claude/.claude/skills/
+configs/user/claude/.claude/skills/synced/
+
 # ssh
 **/.ssh/id_*
 **/.ssh/authorized_keys*

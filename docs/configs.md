@@ -26,6 +26,10 @@ User configs are dotfiles managed with [GNU Stow](https://www.gnu.org/software/s
 
 Each target's `config_user` function lists which packages to stow for that machine type. Running `encamp <target> config-user` calls `stow --restow` on each package idempotently, which updates the symlinks to reflect the current state of the repo.
 
+`~/.claude` is a single symlink to the `claude` package's `.claude/`, so Claude Code stores its credentials, chat history, and other private files inside the repo. `.gitignore` ignores everything there except `skills/`, and also ignores `skills/synced/`. A new skill in `~/.claude/skills` shows up in Git automatically.
+
+Stow creates this single symlink only if `~/.claude` doesn't exist yet. On a new machine, run `config-user` before starting Claude Code.
+
 ### Adding or modifying user configurations
 
 1. Add or edit files inside the appropriate package directory under `configs/user/`
@@ -69,6 +73,10 @@ Changes made to these files on the machine will not be reflected back into the r
 If you change these files on the machine, you must also apply those changes to the corresponding files in `configs/system/`.
 
 Once you've applied the changes to `configs/system/`, use `encamp-sync` to keep the repo up to date on the remote and each machine in the fleet.
+
+## Greeter configuration
+
+`configs/greetd/config.toml` runs `wlgreet` as the greeter. `encamp desktop packages` copies it to `/etc/greetd/config.toml` on any desktop host.
 
 ## Synchronizing configurations across machines
 
