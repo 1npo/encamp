@@ -78,7 +78,6 @@ packages() {
 config_user() {
     local CONFIGS=(
         git
-        gh
         zsh
         nvim
         tmux
