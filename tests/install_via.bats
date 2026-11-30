@@ -8,9 +8,7 @@ setup() {
     make_mock_cmd "apt-get" 0
     make_mock_cmd "cargo" 0
     source "${SCRIPTS_DIR}/lib/install_via.sh"
-    # Override VENV_PYTHON after settings.sh sets it
-    VENV_PYTHON="${MOCK_BIN}/python"
-    make_mock_cmd "python" 0
+    make_mock_cmd "uv" 0
 }
 
 teardown() {
@@ -59,8 +57,24 @@ teardown() {
     [[ "$output" =~ "Nothing to install" ]]
 }
 
-@test "install_via_pip calls python -m pip install with packages" {
+@test "install_via_pip installs packages into the general venv with uv" {
     run install_via_pip requests numpy
     [ "$status" -eq 0 ]
-    assert_mock_called "python" "pip install"
+    assert_mock_called "uv" "pip install requests numpy"
+}
+
+@test "install_via_pip creates the general venv when it is missing" {
+    run install_via_pip requests
+    [ "$status" -eq 0 ]
+    assert_mock_called "uv" "venv ${VENV_DIR}"
+}
+
+@test "install_via_pip keeps an existing general venv" {
+    mkdir -p "${VENV_DIR}/bin"
+    touch "${VENV_DIR}/bin/python"
+    chmod +x "${VENV_DIR}/bin/python"
+    run install_via_pip requests
+    [ "$status" -eq 0 ]
+    run grep -E "^uv: venv" "${MOCK_LOG}"
+    [ "$status" -eq 1 ]
 }
