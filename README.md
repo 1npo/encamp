@@ -13,7 +13,8 @@ This is a personal project - read the contents before running these scripts on y
     - [encamp](#encamp-1)
       - [Examples](#examples)
     - [encamp guides](#encamp-guides)
-    - [encamp-sync](#encamp-sync)
+    - [encamp sync](#encamp-sync)
+    - [encamp status](#encamp-status)
       - [Examples](#examples-1)
   - [Documentation](#documentation)
     - [Project Documentation](#project-documentation)
@@ -28,14 +29,31 @@ Run the bootstrap script on the target machine:
 wget -qO- https://raw.githubusercontent.com/1npo/encamp/main/install.sh | bash
 ```
 
-This clones the repository to `~/.local/share/encamp` and adds `encamp` and `encamp-sync` to `~/.local/bin` as symlinks.
+This clones the repository to `~/.local/share/encamp` and adds `encamp` and `encamp-sync` to `~/.local/bin` as symlinks. `encamp-sync` is a shortcut for `encamp sync`.
 
 ## Usage
 
-### encamp
+### Commands
 
 ```
-encamp <target> [module]
+encamp <command> [args]
+```
+
+| Command | Description |
+|---|---|
+| `apply <target> [module]` | Set up this machine |
+| `sync <push\|pull> [message]` | Sync the repository with its git remote |
+| `status` | Show the version, applied targets and repository state |
+| `guides [list\|<name>]` | Browse or read the guides |
+| `secrets <command>` | Manage secrets |
+| `help` | Show usage |
+
+`encamp <target> [module]` (without `apply`) still works but prints a deprecation note.
+
+### encamp apply
+
+```
+encamp apply <target> [module]
 ```
 
 **Targets** define the machine type:
@@ -63,20 +81,20 @@ encamp <target> [module]
 Set up a fresh desktop machine:
 
 ```sh
-encamp base all
-encamp desktop all
+encamp apply base
+encamp apply desktop
 ```
 
 Install desktop-specific packages only:
 
 ```sh
-encamp desktop packages
+encamp apply desktop packages
 ```
 
 Apply desktop-specific user configurations only:
 
 ```sh
-encamp desktop config-user
+encamp apply desktop config-user
 ```
 
 ### encamp secrets
@@ -109,14 +127,14 @@ encamp guides [list|<name>]
 
 In the browser, type to filter, `ctrl-/` toggles the preview, and `ctrl-d`/`ctrl-u` scroll it. Set `GLOW_STYLE` (default `dark`) to change the theme.
 
-### encamp-sync
+### encamp sync
 
 Synchronizes user configurations with the git remote.
 
-`encamp-sync` connects over SSH using the `github-1npo` host alias, so each machine needs that entry in `~/.ssh/config` and its private key. Before each `pull` or `push`, it sets the repository's `origin` remote to `github-1npo:1npo/encamp.git`.
+`encamp sync` connects over SSH using the `github-1npo` host alias, so each machine needs that entry in `~/.ssh/config` and its private key. Before each `pull` or `push`, it sets the repository's `origin` remote to `github-1npo:1npo/encamp.git`.
 
 ```
-encamp-sync <command> [message]
+encamp sync <command> [message]
 ```
 
 | Command | Description |
@@ -127,8 +145,16 @@ encamp-sync <command> [message]
 #### Examples
 
 ```sh
-encamp-sync pull
-encamp-sync push "updated zsh config"
+encamp sync pull
+encamp sync push "updated zsh config"
+```
+
+### encamp status
+
+Shows the version, the repository path, branch, working tree state, how far it is ahead of or behind its upstream (as of the last fetch), the targets applied on this machine, and whether the `encamp` and `encamp-sync` commands are installed.
+
+```
+encamp status
 ```
 
 ## Documentation
@@ -169,6 +195,7 @@ The tasks listed below were performed by or with the aid of a LLM (Claude Sonnet
     - `scripts/lib/install_services.sh`
     - `scripts/lib/install_configs.sh`
     - `scripts/sync.sh`
+    - `scripts/lib/sync.sh`, `scripts/lib/status.sh`
     - `install.sh`
     - The following functions in `scripts/lib/install_app.sh`:
       - `install_obsidian`

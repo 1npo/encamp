@@ -10,24 +10,24 @@
 #
 #   Encamp on a new machine that's a 'desktop' target:
 #
-#       encamp base all
-#       encamp desktop all
+#       encamp apply base
+#       encamp apply desktop
 #
 #   Only install packages on a new 'desktop' target:
 #
-#       encamp desktop packages
+#       encamp apply desktop packages
 #
 #   Only set up user configuration on a new 'desktop' target:
 #
-#       encamp desktop config-user
+#       encamp apply desktop config-user
 #   
 #   Push local user configuration changes to git remote:
 #
-#       encamp-sync push "updated my dotfiles"
+#       encamp sync push "updated my dotfiles"
 #
 #   Update local user configuration with most recent updates from git remote:
 #
-#       encamp-sync pull
+#       encamp sync pull
 #
 
 REPO_URL="https://github.com/1npo/encamp.git"
@@ -75,4 +75,4 @@ ln -sf "${SHARE_DIR}/scripts/main.sh" "${BIN_DIR}/encamp"
 ln -sf "${SHARE_DIR}/scripts/sync.sh" "${BIN_DIR}/encamp-sync"
 chmod +x "${SHARE_DIR}/scripts/main.sh" "${SHARE_DIR}/scripts/sync.sh"
 
-log "Done. You can now run: encamp <target> <module>"
+log "Done. You can now run: encamp apply <target>"

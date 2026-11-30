@@ -11,16 +11,6 @@ source "${SCRIPT_DIR}/lib/utils.sh"
 trap cleanup INT
 trap cleanup SIGINT
 
-# 'guides' is interactive, so dispatch it before the startup banner
-if [[ "${1:-}" == "guides" ]]; then
-    shift
-    source "${SCRIPT_DIR}/lib/guides.sh"
-    guides_main "$@"
-    exit $?
-fi
-
-log "Starting encamp v${VERSION}"
-
 MODULES=(
     all
     config-user
@@ -35,25 +25,72 @@ TARGETS_STRING=$((IFS=","; echo "${TARGETS[*]}") | sed 's/,/, /g')
 MODULES_PATTERN=$(IFS="|"; echo "${MODULES[*]}")
 MODULES_STRING=$((IFS=","; echo "${MODULES[*]}") | sed 's/,/, /g')
 
+usage() {
+    cat <<USAGE
+encamp v${VERSION}: set up a machine from a git repo of packages, configs and services
+
+Usage: encamp <command> [args]
+
+Commands:
+  apply <target> [module]      Set up this machine (module defaults to 'all')
+  sync <push|pull> [message]   Sync the encamp repo with its git remote
+  status                       Show the version, applied targets and repo state
+  guides [list|<name>]         Browse or read the guides
+  secrets <command>            Manage secrets (run: encamp secrets help)
+  help                         Show this message
+
+Targets: ${TARGETS_STRING}
+Modules: ${MODULES_STRING}
+
+Examples:
+  encamp apply base
+  encamp apply desktop packages
+  encamp sync push "updated zsh config"
+  encamp guides secrets
+
+'encamp-sync <args>' is the same as 'encamp sync <args>'.
+USAGE
+}
+
+# These commands never need the startup banner, so dispatch them first
+COMMAND="${1:-}"
+case "$COMMAND" in
+    help|-h|--help) usage; exit 0 ;;
+    version|-v|--version) echo "encamp v${VERSION}"; exit 0 ;;
+    guides)  shift; source "${SCRIPT_DIR}/lib/guides.sh"; guides_main "$@"; exit $? ;;
+    sync)    shift; source "${SCRIPT_DIR}/lib/sync.sh"; sync_main "$@"; exit $? ;;
+    status)  shift; source "${SCRIPT_DIR}/lib/status.sh"; status_main "$@"; exit $? ;;
+esac
+
+log "Starting encamp v${VERSION}"
+
 if [ $# -lt 1 ]; then
-    log ""
-    log "Usage: $0 [target] <module>"
-    log "       $0 secrets <command>  (run: $0 secrets help)"
-    log "       $0 guides [list|<name>]"
-    log ""
-    log "Available targets: ${TARGETS_STRING}"
-    log "Available modules: ${MODULES_STRING}"
-    log ""
-    log "Example: $0 base all"
+    usage
     exit 1
 fi
 
-case "$1" in
+case "$COMMAND" in
     secrets) shift; source "${SCRIPT_DIR}/lib/secrets.sh"; secrets_main "$@"; exit $? ;;
+    apply)   shift ;;
+    *)
+        # Legacy form: 'encamp <target> [module]' is 'encamp apply <target> [module]'
+        if [[ "$COMMAND" =~ ^($TARGETS_PATTERN)$ ]]; then
+            log "Note: 'encamp ${COMMAND}' is deprecated. Use 'encamp apply ${COMMAND}'."
+        else
+            log "Error: unknown command '${COMMAND}'. Must be one of: apply, sync, status, guides, secrets, help"
+            log "Run 'encamp help' for usage."
+            exit 1
+        fi
+        ;;
 esac
 
-TARGET="${1:-base}"
+TARGET="${1:-}"
 MODULE="${2:-all}"
+
+if [[ -z "$TARGET" ]]; then
+    log "Error: 'encamp apply' needs a target. Must be one of: $TARGETS_STRING"
+    exit 1
+fi
 
 if [[ ! "$TARGET" =~ ^($TARGETS_PATTERN)$ ]]; then
     log "Error: invalid target '$TARGET'. Must be one of: $TARGETS_STRING"

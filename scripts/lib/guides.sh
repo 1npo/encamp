@@ -35,7 +35,7 @@ guides_view() {
 
 guides_browse() {
     if ! command -v fzf &>/dev/null || ! command -v glow &>/dev/null; then
-        echo "Error: 'encamp guides' needs fzf and glow. Run 'encamp base packages'." >&2
+        echo "Error: 'encamp guides' needs fzf and glow. Run 'encamp apply base packages'." >&2
         return 1
     fi
 

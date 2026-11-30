@@ -36,7 +36,7 @@ flowchart LR
 ## Set up a host
 
 ```sh
-encamp base all          # installs pass; stows ~/.gnupg/gpg-agent.conf
+encamp apply base          # installs pass; stows ~/.gnupg/gpg-agent.conf
 encamp secrets init
 ```
 
@@ -118,7 +118,7 @@ ExecStart=%h/.local/bin/goldman sync
 
 ## gpg-agent
 
-encamp stows `~/.gnupg/gpg-agent.conf` (the `gnupg` package in `encamp base config-user`):
+encamp stows `~/.gnupg/gpg-agent.conf` (the `gnupg` package in `encamp apply base config-user`):
 
 ```text
 default-cache-ttl 34560000   # 400 days
@@ -181,7 +181,7 @@ Without the key, nothing in the store can be decrypted, so keep the offline back
 |---|---|
 | `gpg: decryption failed: No pinentry` from a service | The store is locked. Run `encamp secrets unlock`. |
 | `Unlocked: no` in `encamp secrets status` | gpg-agent restarted or forgot the passphrase. Run `encamp secrets unlock`. |
-| `gpg-agent did not cache the passphrase` | `~/.gnupg/gpg-agent.conf` is missing or sets a short TTL. Run `encamp base config-user`, then `gpgconf --reload gpg-agent` and unlock again. |
+| `gpg-agent did not cache the passphrase` | `~/.gnupg/gpg-agent.conf` is missing or sets a short TTL. Run `encamp apply base config-user`, then `gpgconf --reload gpg-agent` and unlock again. |
 | No passphrase prompt over SSH | pinentry has no terminal. `encamp secrets unlock` sets one up; for plain `pass` use `export GPG_TTY=$(tty)` and `gpg-connect-agent updatestartuptty /bye`. |
 | `no secret key for <id> (from .../.gpg-id)` | The store is encrypted to a key that isn't in this keyring. Import it (see [More hosts](#more-hosts-a-new-machine-or-a-lost-key)). |
 | `several secret keys` | Choose one: `encamp secrets init --key <fingerprint>`. |

@@ -24,7 +24,7 @@ They're stored in `configs/user/` and `configs/system/` respectively.
 
 User configs are dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). Each subdirectory is a stow package, and its contents mirror the structure relative to `$HOME`. For example, `stow` will symlink `configs/user/git/.gitconfig` to `~/.gitconfig`.
 
-Each target's `config_user` function lists which packages to stow for that machine type. Running `encamp <target> config-user` calls `stow --restow` on each package idempotently, which updates the symlinks to reflect the current state of the repo.
+Each target's `config_user` function lists which packages to stow for that machine type. Running `encamp apply <target> config-user` calls `stow --restow` on each package idempotently, which updates the symlinks to reflect the current state of the repo.
 
 `~/.claude` is a single symlink to the `claude` package's `.claude/`, so Claude Code stores its credentials, chat history, and other private files inside the repo. `.gitignore` ignores everything there except `skills/`, and also ignores `skills/synced/`. A new skill in `~/.claude/skills` shows up in Git automatically.
 
@@ -36,7 +36,7 @@ Stow creates this single symlink only if `~/.claude` doesn't exist yet. On a new
 2. If adding a new package:
    1. Create the directory and populate it with files mirroring their target paths relative to `$HOME`
    2. Add the new package name to the `config_user` function in the relevant target script(s)
-3. Run `encamp-sync push` to commit and push the change
+3. Run `encamp sync push` to commit and push the change
 
 ## System configurations
 
@@ -60,7 +60,7 @@ The `_base` layer is applied first, then the host-specific layer overwrites any 
 1. Create `configs/system/<hostname>/`
 2. Add files using the full path structure relative to `/`
     - For example, to manage `/etc/foo/bar.conf`, create `configs/system/<hostname>/etc/foo/bar.conf`
-3. Run `encamp <target> config-system` on that host to apply the changes
+3. Run `encamp apply <target> config-system` on that host to apply the changes
 
 ### Important note
 
@@ -72,24 +72,24 @@ Changes made to these files on the machine will not be reflected back into the r
 
 If you change these files on the machine, you must also apply those changes to the corresponding files in `configs/system/`.
 
-Once you've applied the changes to `configs/system/`, use `encamp-sync` to keep the repo up to date on the remote and each machine in the fleet.
+Once you've applied the changes to `configs/system/`, use `encamp sync` to keep the repo up to date on the remote and each machine in the fleet.
 
 ## Greeter configuration
 
-`configs/greetd/config.toml` runs `wlgreet` as the greeter. `encamp desktop packages` copies it to `/etc/greetd/config.toml` on any desktop host.
+`configs/greetd/config.toml` runs `wlgreet` as the greeter. `encamp apply desktop packages` copies it to `/etc/greetd/config.toml` on any desktop host.
 
 ## Synchronizing configurations across machines
 
-`encamp-sync` doesn't synchronize system configurations. See the [important note](#important-note) above for more information.
+`encamp sync` doesn't synchronize system configurations. See the [important note](#important-note) above for more information.
 
-`encamp-sync` synchronizes user configurations across machines with git and stow. It sets `origin` to `github-1npo:1npo/encamp.git` before each command, so it authenticates with the `github-1npo` identity in `~/.ssh/config`. The machine needs that entry and its private key.
+`encamp sync` synchronizes user configurations across machines with git and stow. It sets `origin` to `github-1npo:1npo/encamp.git` before each command, so it authenticates with the `github-1npo` identity in `~/.ssh/config`. The machine needs that entry and its private key.
 
-- `encamp-sync push [message]` does the following:
+- `encamp sync push [message]` does the following:
   1. Stages all changes in the repository
   2. Commits the changes with the given message (or a default timestamped message)
   3. Pushes the changes to the remote
 
-- `encamp-sync pull` does the following:
+- `encamp sync pull` does the following:
   1. Pulls from the remote
   2. Re-stows all user config packages for each target recorded in `~/.local/state/encamp/targets`
 
