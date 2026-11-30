@@ -3,7 +3,7 @@
 # encamp sync: sync the encamp repository with its git remote
 #
 # Usage:
-#   encamp sync push [message]   Commit and push local changes
+#   encamp sync push [message]   Commit local changes and push unpushed commits
 #   encamp sync pull             Pull upstream changes and re-stow config-user
 #
 # Sourced by main.sh, which provides SCRIPT_DIR and sources settings.sh and utils.sh
@@ -14,7 +14,8 @@ sync_usage() {
 Usage: encamp sync <command> [message]
 
 Commands:
-  push [message]   Commit and push local changes (default message: "Update config-user <date>")
+  push [message]   Commit local changes and push unpushed commits, confirming each
+                   (default message: "Update config-user <date>")
   pull             Pull upstream changes and re-stow config-user for each recorded target
 
 Examples:
@@ -23,14 +24,45 @@ Examples:
 USAGE
 }
 
+# Ask a yes/no question. Enter means yes. No input at all (closed stdin) means no.
+sync_confirm() {
+    local reply
+    if ! read -r -p "===> $1 [Y/n] " reply; then
+        echo
+        return 1
+    fi
+    [[ "${reply}" =~ ^([Yy]([Ee][Ss])?)?$ ]]
+}
+
 sync_push() {
-    if [ -z "$(git -C "${SHARE_DIR}" status --porcelain)" ]; then
+    # Git output is left unsuppressed on purpose, as in sync_pull
+    local repo="${SHARE_DIR}" ahead
+    if [ -n "$(git -C "${repo}" status --porcelain)" ]; then
+        git -C "${repo}" status --short
+        if sync_confirm "Commit all of these changes as '${MESSAGE}'?"; then
+            git -C "${repo}" add -A || { log "Error: git add failed"; return 1; }
+            git -C "${repo}" commit -m "${MESSAGE}" || { log "Error: git commit failed"; return 1; }
+        else
+            log "Skipping commit"
+        fi
+    else
         log "Nothing to commit, working tree clean"
+    fi
+    # A clean tree can still have unpushed commits: made by hand, or left over from a failed or declined push
+    if ! ahead=$(git -C "${repo}" rev-list --count '@{upstream}..HEAD'); then
+        log "Error: could not compare the current branch with its upstream"
+        return 1
+    fi
+    if [ "${ahead:-0}" -eq 0 ]; then
+        log "Nothing to push"
         return 0
     fi
-    git -C "${SHARE_DIR}" add -A
-    git -C "${SHARE_DIR}" commit -m "${MESSAGE}"
-    git -C "${SHARE_DIR}" push
+    git -C "${repo}" --no-pager log --oneline '@{upstream}..HEAD'
+    if ! sync_confirm "Push ${ahead} commit(s)?"; then
+        log "Skipping push"
+        return 0
+    fi
+    git -C "${repo}" push
 }
 
 sync_pull() {
