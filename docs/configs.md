@@ -74,6 +74,10 @@ If you change these files on the machine, you must also apply those changes to t
 
 Once you've applied the changes to `configs/system/`, use `encamp-sync` to keep the repo up to date on the remote and each machine in the fleet.
 
+## Greeter configuration
+
+`configs/greetd/config.toml` runs `wlgreet` as the greeter. `encamp desktop packages` copies it to `/etc/greetd/config.toml` on any desktop host.
+
 ## Synchronizing configurations across machines
 
 `encamp-sync` doesn't synchronize system configurations. See the [important note](#important-note) above for more information.
