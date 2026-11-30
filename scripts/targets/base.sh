@@ -21,6 +21,7 @@ packages() {
         zsh
         fd-find
         fzf
+        glow
         jq
         zip
         unzip
