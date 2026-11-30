@@ -138,7 +138,9 @@ encamp sync <command> [message]
 | Command | Description |
 |---|---|
 | `pull` | Pull latest changes from the remote and re-stow configurations |
-| `push <message>` | Commit local configuration changes and push them to the remote |
+| `push [message]` | Commit local changes, then push any unpushed commits to the remote |
+
+`push` asks before it commits and again before it pushes. Press Enter to accept (`[Y/n]`); any other answer than `y` or `yes` skips that step, and so does closed input. If you skip the commit, it still offers to push earlier commits.
 
 #### Examples
 

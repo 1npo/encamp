@@ -8,15 +8,21 @@ run_sync() {
     run env HOME="${TEST_HOME}" PATH="${MOCK_BIN}:${PATH}" bash "${SYNC}" sync "$@"
 }
 
-# Runs encamp sync with MOCK_GIT_DIRTY=1 to simulate a dirty working tree.
-run_sync_dirty() {
-    run env HOME="${TEST_HOME}" PATH="${MOCK_BIN}:${PATH}" MOCK_GIT_DIRTY=1 bash "${SYNC}" sync "$@"
+# Runs encamp sync push with the given answers on stdin.
+# $1: answers, $2: 1 for a dirty tree (or empty), $3: number of unpushed commits
+run_push() {
+    run env HOME="${TEST_HOME}" PATH="${MOCK_BIN}:${PATH}" MOCK_GIT_DIRTY="$2" MOCK_GIT_AHEAD="$3" \
+        bash "${SYNC}" sync push "${@:4}" <<< "$1"
 }
 
 setup() {
     setup_mock_env
     # Git mock: outputs dirty status when MOCK_GIT_DIRTY is set, clean otherwise.
-    make_mock_cmd "git" 0 'if [[ "$*" == *"status"* ]] && [[ -n "${MOCK_GIT_DIRTY}" ]]; then echo "M  file.txt"; fi'
+    # rev-list reports MOCK_GIT_AHEAD unpushed commits (default 0).
+    # The git subcommand named in MOCK_GIT_FAIL exits 1.
+    make_mock_cmd "git" 0 'if [[ "$3" == "status" ]] && [[ -n "${MOCK_GIT_DIRTY}" ]]; then echo "M  file.txt"; fi
+if [[ "$3" == "rev-list" ]]; then echo "${MOCK_GIT_AHEAD:-0}"; fi
+if [[ -n "${MOCK_GIT_FAIL}" && "$3" == "${MOCK_GIT_FAIL}" ]]; then exit 1; fi'
     make_mock_cmd "stow" 0
 }
 
@@ -65,24 +71,80 @@ teardown() {
     ! grep -qE "^git:.*add" "${MOCK_LOG}"
 }
 
-@test "encamp sync push calls git add then commit then push when tree is dirty" {
-    run_sync_dirty "push"
+@test "encamp sync push commits then pushes when both are confirmed with Enter" {
+    run_push $'\n' 1 1
     [ "$status" -eq 0 ]
-    assert_mock_called "git" "add"
+    assert_mock_called "git" "add -A"
     assert_mock_called "git" "commit"
-    assert_mock_called "git" "push"
+    assert_mock_called "git" "push$"
+}
+
+@test "encamp sync push accepts y and yes" {
+    run_push $'y\nyes' 1 1
+    [ "$status" -eq 0 ]
+    assert_mock_called "git" "commit"
+    assert_mock_called "git" "push$"
+}
+
+@test "encamp sync push pushes unpushed commits when the tree is clean" {
+    run_push "" "" 2
+    [ "$status" -eq 0 ]
+    [[ "$output" =~ "Nothing to commit" ]]
+    ! grep -qE "^git:.*(add|commit)" "${MOCK_LOG}"
+    assert_mock_called "git" "push$"
+}
+
+@test "encamp sync push does not push when there are no unpushed commits" {
+    run_push "" "" 0
+    [ "$status" -eq 0 ]
+    [[ "$output" =~ "Nothing to push" ]]
+    ! grep -qE "^git:.*push$" "${MOCK_LOG}"
+}
+
+@test "encamp sync push skips the commit when declined but still offers to push" {
+    run_push $'n\ny' 1 1
+    [ "$status" -eq 0 ]
+    [[ "$output" =~ "Skipping commit" ]]
+    ! grep -qE "^git:.*(add|commit)" "${MOCK_LOG}"
+    assert_mock_called "git" "push$"
+}
+
+@test "encamp sync push does not push when declined" {
+    run_push $'y\nn' 1 1
+    [ "$status" -eq 0 ]
+    assert_mock_called "git" "commit"
+    [[ "$output" =~ "Skipping push" ]]
+    ! grep -qE "^git:.*push$" "${MOCK_LOG}"
+}
+
+@test "encamp sync push does nothing when stdin is closed" {
+    run env HOME="${TEST_HOME}" PATH="${MOCK_BIN}:${PATH}" MOCK_GIT_DIRTY=1 MOCK_GIT_AHEAD=1 \
+        bash "${SYNC}" sync push < /dev/null
+    [ "$status" -eq 0 ]
+    ! grep -qE "^git:.*( add| commit| push$)" "${MOCK_LOG}"
+}
+
+@test "encamp sync push stops when the commit fails" {
+    MOCK_GIT_FAIL=commit run_push $'\n' 1 1
+    [ "$status" -eq 1 ]
+    ! grep -qE "^git:.*push$" "${MOCK_LOG}"
+}
+
+@test "encamp sync push exits 1 when git push fails" {
+    MOCK_GIT_FAIL=push run_push "" "" 1
+    [ "$status" -eq 1 ]
 }
 
 @test "encamp sync push uses default commit message when none supplied" {
-    run_sync_dirty "push"
+    run_push $'\n' 1 1
     [ "$status" -eq 0 ]
-    assert_mock_called "git" "Update config-user"
+    assert_mock_called "git" "commit -m Update config-user"
 }
 
 @test "encamp sync push uses custom message when supplied" {
-    run_sync_dirty "push" "my custom message"
+    run_push $'\n' 1 1 "my custom message"
     [ "$status" -eq 0 ]
-    assert_mock_called "git" "my custom message"
+    assert_mock_called "git" "commit -m my custom message"
 }
 
 # --- pull ---
