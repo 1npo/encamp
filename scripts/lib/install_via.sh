@@ -45,5 +45,11 @@ install_via_pip() {
         log "Nothing to install."
         return 1
     fi
+    # install_uv is skipped when uv is already installed, so the general venv
+    # may not exist yet. Create it here rather than failing.
+    if [ ! -x "${VENV_DIR}/bin/python" ]; then
+        log "General Python venv not found; creating it in '${VENV_DIR}'..."
+        uv venv "$VENV_DIR" || return 1
+    fi
     VIRTUAL_ENV="$VENV_DIR" uv pip install "${packages[@]}"
 }
