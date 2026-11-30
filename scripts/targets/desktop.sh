@@ -26,6 +26,7 @@ packages() {
         dmenu
         fuzzel
         sway
+        swaylock
         wlgreet
     )
 
