@@ -8,7 +8,8 @@
 # https://briancarper.net/blog/570/git-info-in-your-zsh-prompt
 
 #use extended color palette if available
-if [[ $TERM = (*256color|*rxvt*) ]]; then
+zmodload zsh/terminfo
+if (( ${terminfo[colors]:-0} >= 256 )); then
   turquoise="%{${(%):-"%F{81}"}%}"
   orange="%{${(%):-"%F{166}"}%}"
   purple="%{${(%):-"%F{135}"}%}"

@@ -4,7 +4,6 @@ HISTFILE=~/.zsh/history
 
 export EDITOR="/usr/bin/nvim"
 export SHELL="/usr/bin/zsh"
-export TERM="screen-256color"
 
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_CACHE_HOME="$HOME/.local/cache"
