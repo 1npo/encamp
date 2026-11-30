@@ -90,6 +90,7 @@ config_user() {
         python_keyring
         gnupg
         claude
+        wallpapers
     )
     run_step install_user_configs "" "${CONFIGS[@]}"
 }
