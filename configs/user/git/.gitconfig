@@ -2,7 +2,7 @@
 	name = Nick OMalley
 	email = nickpeteromalley@gmail.com
 [core]
-	autocrlf = false
+	autocrlf = input
 	filemode = false
 [init]
 	defaultBranch = main
