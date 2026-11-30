@@ -19,7 +19,7 @@ packages() {
     local PACKAGES_APT=(
         alacritty
         kde-plasma-desktop
-        xdg-open
+        xdg-utils
         qbittorrent
         vlc
         feh
