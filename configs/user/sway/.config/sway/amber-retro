@@ -1,0 +1,5 @@
+set $amber         #ffb000
+set $amber_bright  #ffcc66
+set $amber_dim     #8a5a00
+set $black         #000000
+set $near_black    #0a0a0a

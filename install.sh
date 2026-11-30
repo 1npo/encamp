@@ -62,15 +62,9 @@ for cmd in "${REQUIRED_CMDS[@]}"; do
     fi
 done
 
-if ! getent group sudo | cut -d: -f4 | grep -qE "(^|,)$USER(,|$)"; then
-    log "User not in sudoers group"
-    log "Running visudo - add yourself to sudoers"
-    su -c "/usr/sbin/visudo" < /dev/tty
-fi
-
 if [ -d "${SHARE_DIR}/.git" ]; then
     log "Repository already exists at ${SHARE_DIR}, checking for updates..."
-    git -C ${SHARE_DIR} pull origin mian
+    git -C ${SHARE_DIR} pull origin main
 else
     log "Cloning encamp into ${SHARE_DIR}..."
     git clone "${REPO_URL}" "${SHARE_DIR}"

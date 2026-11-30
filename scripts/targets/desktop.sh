@@ -44,6 +44,7 @@ config_user() {
         niri
         irssi
         sway
+        noctalia
     )
     run_step install_user_configs "" "${CONFIGS[@]}"
 }
