@@ -72,7 +72,7 @@ fi
 
 log "Installing symlinks in ${BIN_DIR}..."
 ln -sf "${SHARE_DIR}/scripts/main.sh" "${BIN_DIR}/encamp"
-ln -sf "${SHARE_DIR}/scripts/sync.sh" "${BIN_DIR}/encamp-sync"
-chmod +x "${SHARE_DIR}/scripts/main.sh" "${SHARE_DIR}/scripts/sync.sh"
+rm -f "${BIN_DIR}/encamp-sync"  # removed in favor of `encamp sync`
+chmod +x "${SHARE_DIR}/scripts/main.sh"
 
 log "Done. You can now run: encamp apply <target>"

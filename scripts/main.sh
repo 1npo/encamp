@@ -48,7 +48,6 @@ Examples:
   encamp sync push "updated zsh config"
   encamp guides secrets
 
-'encamp-sync <args>' is the same as 'encamp sync <args>'.
 USAGE
 }
 
@@ -73,14 +72,9 @@ case "$COMMAND" in
     secrets) shift; source "${SCRIPT_DIR}/lib/secrets.sh"; secrets_main "$@"; exit $? ;;
     apply)   shift ;;
     *)
-        # Legacy form: 'encamp <target> [module]' is 'encamp apply <target> [module]'
-        if [[ "$COMMAND" =~ ^($TARGETS_PATTERN)$ ]]; then
-            log "Note: 'encamp ${COMMAND}' is deprecated. Use 'encamp apply ${COMMAND}'."
-        else
-            log "Error: unknown command '${COMMAND}'. Must be one of: apply, sync, status, guides, secrets, help"
-            log "Run 'encamp help' for usage."
-            exit 1
-        fi
+        log "Error: unknown command '${COMMAND}'. Must be one of: apply, sync, status, guides, secrets, help"
+        log "Run 'encamp help' for usage."
+        exit 1
         ;;
 esac
 

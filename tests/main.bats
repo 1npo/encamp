@@ -48,7 +48,6 @@ teardown() {
         [ "$status" -eq 0 ]
         [[ "$output" =~ "Usage:" ]]
         [[ "$output" =~ "encamp guides" ]]
-        [[ "$output" =~ "encamp-sync" ]]
     done
 }
 
@@ -72,21 +71,14 @@ teardown() {
     [[ "$output" =~ "invalid module" ]]
 }
 
-# --- apply / legacy form ---
+# --- apply ---
 
-@test "main.sh legacy '<target> <module>' form still works and warns" {
+@test "main.sh rejects the bare '<target> <module>' form" {
     make_mock_cmd "stow" 0
     run_main "base" "config-user"
-    [ "$status" -eq 0 ]
-    [[ "$output" =~ "deprecated" ]]
-    [[ "$output" =~ "encamp apply base" ]]
-}
-
-@test "main.sh apply does not print the deprecation note" {
-    make_mock_cmd "stow" 0
-    run_main "apply" "base" "config-user"
-    [ "$status" -eq 0 ]
-    [[ ! "$output" =~ "deprecated" ]]
+    [ "$status" -eq 1 ]
+    [[ "$output" =~ "unknown command 'base'" ]]
+    [ ! -f "${TEST_HOME}/.local/state/encamp/targets" ]
 }
 
 @test "main.sh sync dispatches to sync and prints no banner" {

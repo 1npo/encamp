@@ -29,7 +29,7 @@ Run the bootstrap script on the target machine:
 wget -qO- https://raw.githubusercontent.com/1npo/encamp/main/install.sh | bash
 ```
 
-This clones the repository to `~/.local/share/encamp` and adds `encamp` and `encamp-sync` to `~/.local/bin` as symlinks. `encamp-sync` is a shortcut for `encamp sync`.
+This clones the repository to `~/.local/share/encamp` and adds `encamp` to `~/.local/bin` as a symlink.
 
 ## Usage
 
@@ -47,8 +47,6 @@ encamp <command> [args]
 | `guides [list\|<name>]` | Browse or read the guides |
 | `secrets <command>` | Manage secrets |
 | `help` | Show usage |
-
-`encamp <target> [module]` (without `apply`) still works but prints a deprecation note.
 
 ### encamp apply
 
@@ -151,7 +149,7 @@ encamp sync push "updated zsh config"
 
 ### encamp status
 
-Shows the version, the repository path, branch, working tree state, how far it is ahead of or behind its upstream (as of the last fetch), the targets applied on this machine, and whether the `encamp` and `encamp-sync` commands are installed.
+Shows the version, the repository path, branch, working tree state, how far it is ahead of or behind its upstream (as of the last fetch), the targets applied on this machine, and whether the `encamp` command is installed.
 
 ```
 encamp status
@@ -194,7 +192,6 @@ The tasks listed below were performed by or with the aid of a LLM (Claude Sonnet
   - Implementing the following code using the conventions and style used in other modules:
     - `scripts/lib/install_services.sh`
     - `scripts/lib/install_configs.sh`
-    - `scripts/sync.sh`
     - `scripts/lib/sync.sh`, `scripts/lib/status.sh`
     - `install.sh`
     - The following functions in `scripts/lib/install_app.sh`:

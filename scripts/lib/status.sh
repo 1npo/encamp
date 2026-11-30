@@ -49,12 +49,9 @@ status_main() {
         echo "Targets:    none applied (run: encamp apply <target>)"
     fi
 
-    local cmd
-    for cmd in encamp encamp-sync; do
-        if [[ -e "${BIN_DIR}/${cmd}" ]]; then
-            echo "Command:    ${BIN_DIR}/${cmd}"
-        else
-            echo "Command:    ${cmd} not found in ${BIN_DIR}"
-        fi
-    done
+    if [[ -e "${BIN_DIR}/encamp" ]]; then
+        echo "Command:    ${BIN_DIR}/encamp"
+    else
+        echo "Command:    encamp not found in ${BIN_DIR}"
+    fi
 }

@@ -38,7 +38,6 @@ encamp/
 │   └── *.md                    # Project documentation (this file and others)
 └── scripts/
     ├── main.sh                 # Entry point and command dispatcher: apply, sync, status, guides, secrets, help
-    ├── sync.sh                 # Shim: encamp-sync <args> runs encamp sync <args>
     ├── settings.sh             # User-adjustable settings
     └── lib/
     │   ├── utils.sh            # Common utilities for logging and running functions
@@ -60,14 +59,13 @@ encamp/
 
 ## Script execution flow
 
-1. `install.sh` is run once on a new machine. It clones the repository to `SHARE_DIR` and creates the following symlinks:
+1. `install.sh` is run once on a new machine. It clones the repository to `SHARE_DIR` and creates the following symlink:
     - `main.sh` -> `~/.local/bin/encamp`
-    - `sync.sh` -> `~/.local/bin/encamp-sync`
 2. `encamp secrets <command>` sources `lib/secrets.sh`, runs the command, and exits. It doesn't take a target, and it doesn't record one in the state file. See [the secrets guide](guides/secrets.md).
 3. `encamp guides [list|<name>]` sources `lib/guides.sh` before the startup banner (it's interactive), opens the fzf/glow browser or renders one guide, and exits. It doesn't take a target or touch the state file.
-4. `encamp sync <push|pull>` sources `lib/sync.sh` before the startup banner and exits. `encamp-sync` is a shim that runs `main.sh sync`.
+4. `encamp sync <push|pull>` sources `lib/sync.sh` before the startup banner and exits.
 5. `encamp status` sources `lib/status.sh` before the startup banner and prints the version, targets and repo state. It changes nothing.
-6. `encamp apply <target> [module]` does the following (the legacy form `encamp <target> [module]` is accepted with a deprecation note):
+6. `encamp apply <target> [module]` does the following:
     1. Sources `settings.sh` and `lib/utils.sh`
     2. Validates user inputs or prints usage information
     3. Caches a list of targets deployed on this machine

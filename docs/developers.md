@@ -31,7 +31,6 @@ encamp/
 ├── docs/               # Project documentation
 └── scripts/
     ├── main.sh         # command dispatcher: apply, sync, status, guides, secrets, help
-    ├── sync.sh         # shim: encamp-sync -> encamp sync
     ├── settings.sh     # User-adjustable settings
     ├── lib/            # Shared library functions
     └── targets/        # One script per target
@@ -108,7 +107,7 @@ Tests live in the `tests/` directory. Each file covers one script or library mod
 | `install_configs.bats` | `install_user_configs`, `install_system_configs` |
 | `install_services.bats` | `install_user_services`, `install_system_services` |
 | `settings.bats` | `TARGETS` array, directory variables, directory creation |
-| `main.bats` | `encamp` CLI — dispatch, help, `apply`, legacy form, state file recording |
+| `main.bats` | `encamp` CLI — dispatch, help, `apply`, state file recording |
 | `sync.bats` | `encamp sync` (`lib/sync.sh`) — push/pull behavior |
 | `status.bats` | `encamp status` (`lib/status.sh`) |
 | `install.bats` | `install.sh` bootstrap — cloning, symlinks |
