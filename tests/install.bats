@@ -19,14 +19,21 @@ teardown() {
     teardown_mock_env
 }
 
-# --- git prerequisite check ---
+# --- prerequisites ---
 
-@test "install.sh exits 1 when git is not in PATH" {
-    # Remove git from MOCK_BIN (setup creates it for other tests) then use explicit bash path
+@test "install.sh installs git when it is not in PATH" {
+    # Only mocks and the few coreutils install.sh needs are in PATH, so nothing real can be installed
+    local tool
+    for tool in mkdir ln chmod; do
+        ln -s "$(command -v "${tool}")" "${MOCK_BIN}/${tool}"
+    done
     rm -f "${MOCK_BIN}/git"
+    make_mock_cmd "curl" 0
+    make_mock_cmd "su" 0
+    make_noop_sudo
     run env HOME="${TEST_HOME}" PATH="${MOCK_BIN}" /bin/bash "${INSTALL}"
-    [ "$status" -eq 1 ]
-    [[ "$output" =~ "git is required" ]]
+    [[ "$output" =~ "Required command not found: git" ]]
+    assert_mock_called "sudo" "apt install -y git"
 }
 
 # --- repository cloning ---
@@ -37,12 +44,14 @@ teardown() {
     assert_mock_called "git" "clone"
 }
 
-@test "install.sh skips git clone when repo already exists" {
+@test "install.sh pulls instead of cloning when repo already exists" {
     mkdir -p "${TEST_SHARE}/.git"
     run env HOME="${TEST_HOME}" PATH="${MOCK_BIN}:${PATH}" bash "${INSTALL}"
     [ "$status" -eq 0 ]
     [[ "$output" =~ "already exists" ]]
-    assert_mock_not_called "git"
+    assert_mock_called "git" "pull origin main"
+    run grep -E "^git:.*clone" "${MOCK_LOG}"
+    [ "$status" -eq 1 ]
 }
 
 @test "install.sh logs done after successful install" {

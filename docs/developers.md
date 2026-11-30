@@ -15,7 +15,6 @@
     - [Test Organization](#test-organization)
     - [Mock Infrastructure](#mock-infrastructure)
     - [Writing a New Test](#writing-a-new-test)
-    - [Known Failing Tests](#known-failing-tests)
 
 ## Project Layout
 
@@ -111,7 +110,7 @@ Tests live in the `tests/` directory. Each file covers one script or library mod
 | `settings.bats` | `TARGETS` array, directory variables, directory creation |
 | `main.bats` | `encamp` CLI — argument validation and state file recording |
 | `sync.bats` | `encamp-sync` CLI — push/pull behavior |
-| `install.bats` | `install.sh` bootstrap — git check, cloning, symlinks |
+| `install.bats` | `install.sh` bootstrap — missing prerequisites, cloning and updating, symlinks |
 | `secrets.bats` | `encamp secrets` (`lib/secrets.sh`) — init, unlock, status |
 
 Shared setup helpers are in `tests/test_helper.bash`, which every test file loads.
@@ -153,12 +152,3 @@ setup() {
 3. Create any mocks your test needs with `make_mock_cmd`.
 4. For functions that call `exit`, use `run bash -c "source ...; func_call"` rather than calling the function directly.
 5. Use `run` to capture output and status, then assert with `[ "$status" -eq ... ]` and `[[ "$output" =~ "..." ]]`.
-
-### Known Failing Tests
-
-These tests document known bugs and are expected to fail until the underlying issue is fixed.
-
-| Test | File | Bug |
-|---|---|---|
-| `every target file has a matching entry in TARGETS` | `settings.bats` | `iot-node.sh` exists in `scripts/targets/` but `iot-node` is not listed in `TARGETS` in `settings.sh` |
-| `install_system_services finds services at configs/system not encamp/configs/system` | `install_services.bats` | `install_system_services` looks in `${SHARE_DIR}/encamp/configs/...` — since `SHARE_DIR` already ends in `encamp`, the segment is doubled and services are never found |

@@ -41,7 +41,17 @@ teardown() {
     make_noop_sudo
     make_mock_cmd "systemctl" 0
     make_mock_cmd "hostname" 0 'echo "testhost"'
+    # Keep the packages and services modules off the network and the real system.
+    # herdr and dotnet being in PATH skips their installers, and a successful dpkg
+    # skips adding the Microsoft apt repo.
+    local cmd
+    for cmd in curl herdr dotnet dpkg whiptail; do
+        make_mock_cmd "${cmd}" 0
+    done
+    make_mock_cmd "loginctl" 0 'echo "Linger=yes"'
     mkdir -p "${TEST_HOME}/.config/systemd/user"
+    touch "${TEST_HOME}/.config/systemd/user/cmg-util.service" \
+        "${TEST_HOME}/.config/systemd/user/cmg-util.timer"
     # headless-workstation config_system needs a host config dir to exist
     mkdir -p "${TEST_HOME}/.local/share/encamp/configs/system/testhost"
     run_main "headless-workstation"
