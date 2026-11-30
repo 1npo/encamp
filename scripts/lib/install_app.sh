@@ -100,6 +100,17 @@ install_vscode() (
     sudo dpkg -i "$deb_file"
 )
 
+install_steam() (
+    # Valve's own package (steam-launcher), not Debian's 'steam'/'steam-installer'
+    # packages, which conflict with it. It needs the i386 architecture enabled.
+    cd "$CACHE_DIR"
+    sudo dpkg --add-architecture i386
+    sudo apt update
+    curl -fsSL -o steam.deb "https://cdn.fastly.steamstatic.com/client/installer/steam.deb"
+    sudo apt install -y ./steam.deb
+    rm steam.deb
+)
+
 install_proton_bridge() (
     # Proton has decided they want to make it difficult for their users to download their
     # deb files programmatically, so we need to scrape the URL from the knowledge base
