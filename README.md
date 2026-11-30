@@ -176,6 +176,7 @@ See [docs/guides/](docs/guides/) for instructions on how to perform some manual 
 - [Neovim plugins](docs/guides/nvim-plugins.md)
 - [Secrets: pass and gpg-agent](docs/guides/secrets.md)
 - [SSH agent](docs/guides/ssh-agent.md)
+- [SSH keys: log in to a server from a new machine](docs/guides/ssh-keys.md)
 - [tmux plugins](docs/guides/tmux-plugins.md)
 
 ## LLM Usage Disclosure
