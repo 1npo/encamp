@@ -7,6 +7,7 @@
 192.168.1.5 globule.galnet globule
 192.168.1.200 diatom.galnet diatom
 192.168.1.7	portal.galnet portal
+192.168.1.8 stargate.galnet stargate
 
 # The following lines are desirable for IPv6 capable hosts
 ::1     localhost ip6-localhost ip6-loopback
