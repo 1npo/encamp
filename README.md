@@ -113,6 +113,8 @@ In the browser, type to filter, `ctrl-/` toggles the preview, and `ctrl-d`/`ctrl
 
 Synchronizes user configurations with the git remote.
 
+`encamp-sync` connects over SSH using the `github-1npo` host alias, so each machine needs that entry in `~/.ssh/config` and its private key. Before each `pull` or `push`, it sets the repository's `origin` remote to `github-1npo:1npo/encamp.git`.
+
 ```
 encamp-sync <command> [message]
 ```

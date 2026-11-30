@@ -38,6 +38,18 @@ teardown() {
     [[ "$output" =~ "invalid command" ]]
 }
 
+# --- remote ---
+
+@test "sync.sh points origin at the github-1npo SSH alias before push and pull" {
+    local command
+    for command in push pull; do
+        : > "${MOCK_LOG}"
+        run_sync "${command}"
+        [ "$status" -eq 0 ]
+        assert_mock_called "git" "remote set-url origin github-1npo:1npo/encamp.git"
+    done
+}
+
 # --- push ---
 
 @test "sync.sh push logs Nothing to commit when working tree is clean" {

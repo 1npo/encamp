@@ -82,7 +82,7 @@ Once you've applied the changes to `configs/system/`, use `encamp-sync` to keep 
 
 `encamp-sync` doesn't synchronize system configurations. See the [important note](#important-note) above for more information.
 
-`encamp-sync` synchronizes user configurations across machines with git and stow.
+`encamp-sync` synchronizes user configurations across machines with git and stow. It sets `origin` to `github-1npo:1npo/encamp.git` before each command, so it authenticates with the `github-1npo` identity in `~/.ssh/config`. The machine needs that entry and its private key.
 
 - `encamp-sync push [message]` does the following:
   1. Stages all changes in the repository

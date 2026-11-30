@@ -30,6 +30,12 @@ if [[ ! "$COMMAND" =~ ^(push|pull)$ ]]; then
     exit 1
 fi
 
+# install.sh clones over HTTPS so that it works before SSH is set up, so point origin at the SSH alias here
+if ! git -C "${SHARE_DIR}" remote set-url origin "${SYNC_REMOTE_URL}"; then
+    log "Error: could not set the origin remote to ${SYNC_REMOTE_URL}"
+    exit 1
+fi
+
 sync_push() {
     if [ -z "$(git -C "${SHARE_DIR}" status --porcelain)" ]; then
         log "Nothing to commit, working tree clean"
