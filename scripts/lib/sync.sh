@@ -1,40 +1,27 @@
 #!/usr/bin/bash
 #
-# Sync the encamp repository with the remote
+# encamp sync: sync the encamp repository with its git remote
+#
+# Usage:
+#   encamp sync push [message]   Commit and push local changes
+#   encamp sync pull             Pull upstream changes and re-stow config-user
+#
+# Sourced by main.sh, which provides SCRIPT_DIR and sources settings.sh and utils.sh
 #
 
-SCRIPT_DIR=$(dirname $(realpath "${BASH_SOURCE[0]}"))
+sync_usage() {
+    cat <<USAGE
+Usage: encamp sync <command> [message]
 
-source "${SCRIPT_DIR}/settings.sh"
-source "${SCRIPT_DIR}/lib/utils.sh"
+Commands:
+  push [message]   Commit and push local changes (default message: "Update config-user <date>")
+  pull             Pull upstream changes and re-stow config-user for each recorded target
 
-if [ $# -lt 1 ]; then
-    log ""
-    log "Usage: $0 <command> [message]"
-    log ""
-    log "Available commands: push, pull"
-    log ""
-    log "Examples:"
-    log "  $0 pull"
-    log "  $0 push"
-    log "  $0 push 'Update zsh config'"
-    log ""
-    exit 1
-fi
-
-COMMAND="$1"
-MESSAGE="${2:-"Update config-user $(date '+%Y-%m-%d %H:%M')"}"
-
-if [[ ! "$COMMAND" =~ ^(push|pull)$ ]]; then
-    log "Error: invalid command '${COMMAND}'. Must be one of: push, pull"
-    exit 1
-fi
-
-# install.sh clones over HTTPS so that it works before SSH is set up, so point origin at the SSH alias here
-if ! git -C "${SHARE_DIR}" remote set-url origin "${SYNC_REMOTE_URL}"; then
-    log "Error: could not set the origin remote to ${SYNC_REMOTE_URL}"
-    exit 1
-fi
+Examples:
+  encamp sync pull
+  encamp sync push 'Update zsh config'
+USAGE
+}
 
 sync_push() {
     if [ -z "$(git -C "${SHARE_DIR}" status --porcelain)" ]; then
@@ -83,7 +70,7 @@ sync_pull() {
     fi
     if [ ! -f "${STATE_DIR}/targets" ]; then
         log "Warning: no targets recorded in ${STATE_DIR}/targets, skipping re-stow"
-        log "Run main.sh to set targets for this machine"
+        log "Run encamp apply <target> to set targets for this machine"
         return 0
     fi
     while IFS= read -r target; do
@@ -93,7 +80,23 @@ sync_pull() {
     done < "${STATE_DIR}/targets"
 }
 
-case "$COMMAND" in
-    push) run_step sync_push "" ;;
-    pull) run_step sync_pull "" ;;
-esac
+sync_main() {
+    local command="${1:-}"
+    case "$command" in
+        "") sync_usage; return 1 ;;
+        -h|--help|help) sync_usage; return 0 ;;
+        push|pull) ;;
+        *) log "Error: invalid command '${command}'. Must be one of: push, pull"; return 1 ;;
+    esac
+
+    # install.sh clones over HTTPS so that it works before SSH is set up, so point origin at the SSH alias here
+    if ! git -C "${SHARE_DIR}" remote set-url origin "${SYNC_REMOTE_URL}"; then
+        log "Error: could not set the origin remote to ${SYNC_REMOTE_URL}"
+        return 1
+    fi
+
+    case "$command" in
+        push) MESSAGE="${2:-"Update config-user $(date '+%Y-%m-%d %H:%M')"}"; run_step sync_push "" ;;
+        pull) run_step sync_pull "" ;;
+    esac
+}

@@ -134,7 +134,7 @@ secrets_init() {
 
     days=$(secrets_cache_days)
     if [[ -n "$days" ]] && ((days < 1)); then
-        log "Warning: gpg-agent forgets the passphrase within a day. Run: encamp base config-user (stows ~/.gnupg/gpg-agent.conf)"
+        log "Warning: gpg-agent forgets the passphrase within a day. Run: encamp apply base config-user (stows ~/.gnupg/gpg-agent.conf)"
     fi
 
     secrets_unlock || return 1

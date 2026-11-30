@@ -24,23 +24,75 @@ teardown() {
     [[ "$output" =~ "Usage:" ]]
 }
 
-@test "main.sh exits 1 with invalid target" {
-    run_main "not_a_real_target" "all"
+@test "main.sh exits 1 with unknown command" {
+    run_main "not_a_real_command"
+    [ "$status" -eq 1 ]
+    [[ "$output" =~ "unknown command" ]]
+}
+
+@test "main.sh apply exits 1 with invalid target" {
+    run_main "apply" "not_a_real_target"
     [ "$status" -eq 1 ]
     [[ "$output" =~ "invalid target" ]]
 }
 
+@test "main.sh apply exits 1 with no target" {
+    run_main "apply"
+    [ "$status" -eq 1 ]
+    [[ "$output" =~ "needs a target" ]]
+}
+
+@test "main.sh help prints usage and exits 0" {
+    for arg in help -h --help; do
+        run_main "$arg"
+        [ "$status" -eq 0 ]
+        [[ "$output" =~ "Usage:" ]]
+        [[ "$output" =~ "encamp guides" ]]
+    done
+}
+
+@test "main.sh unknown command error lists commands and points to help" {
+    run_main "guide"
+    [ "$status" -eq 1 ]
+    [[ "$output" =~ "apply, sync, status, guides, secrets, help" ]]
+    [[ "$output" =~ "encamp help" ]]
+}
+
+@test "main.sh --version prints the version without the banner" {
+    run_main "--version"
+    [ "$status" -eq 0 ]
+    [[ "$output" =~ ^"encamp v" ]]
+    [[ ! "$output" =~ "Starting" ]]
+}
+
 @test "main.sh exits 1 with invalid module" {
-    run_main "base" "not_a_real_module"
+    run_main "apply" "base" "not_a_real_module"
     [ "$status" -eq 1 ]
     [[ "$output" =~ "invalid module" ]]
+}
+
+# --- apply ---
+
+@test "main.sh rejects the bare '<target> <module>' form" {
+    make_mock_cmd "stow" 0
+    run_main "base" "config-user"
+    [ "$status" -eq 1 ]
+    [[ "$output" =~ "unknown command 'base'" ]]
+    [ ! -f "${TEST_HOME}/.local/state/encamp/targets" ]
+}
+
+@test "main.sh sync dispatches to sync and prints no banner" {
+    run_main "sync"
+    [ "$status" -eq 1 ]
+    [[ "$output" =~ "Usage: encamp sync" ]]
+    [[ ! "$output" =~ "Starting" ]]
 }
 
 # --- State file ---
 
 @test "main.sh records target in state file on successful run" {
     make_mock_cmd "stow" 0
-    run_main "base" "config-user"
+    run_main "apply" "base" "config-user"
     [ "$status" -eq 0 ]
     local state_file="${TEST_HOME}/.local/state/encamp/targets"
     [ -f "${state_file}" ]
@@ -49,8 +101,8 @@ teardown() {
 
 @test "main.sh does not duplicate target in state file on repeated runs" {
     make_mock_cmd "stow" 0
-    run_main "base" "config-user"
-    run_main "base" "config-user"
+    run_main "apply" "base" "config-user"
+    run_main "apply" "base" "config-user"
     local state_file="${TEST_HOME}/.local/state/encamp/targets"
     local count
     count=$(grep -c "^base$" "${state_file}")
@@ -60,8 +112,8 @@ teardown() {
 @test "main.sh records each distinct target separately" {
     make_mock_cmd "stow" 0
     make_mock_cmd "hostname" 0 'echo "testhost"'
-    run_main "base" "config-user"
-    run_main "headless-workstation" "config-user"
+    run_main "apply" "base" "config-user"
+    run_main "apply" "headless-workstation" "config-user"
     local state_file="${TEST_HOME}/.local/state/encamp/targets"
     grep -q "^base$" "${state_file}"
     grep -q "^headless-workstation$" "${state_file}"

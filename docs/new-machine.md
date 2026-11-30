@@ -19,7 +19,7 @@ This is the procedure for using `encamp` to provision a fresh Debian install.
 curl -fsSL https://raw.githubusercontent.com/1npo/encamp/main/install.sh | bash
 ```
 
-This clones the repo and adds `encamp` and `encamp-sync` to `~/.local/bin`.
+This clones the repo and adds `encamp` and `encamp sync` to `~/.local/bin`.
 
 Make sure `~/.local/bin` is in your `$PATH` before continuing.
 
@@ -41,7 +41,7 @@ If this machine needs host-specific system configuration:
 
 1. Create `configs/system/<hostname>/` in the repo
 2. Populate it with files using the full path structure relative to `/`
-3. Commit and push the changes with `encamp-sync push`
+3. Commit and push the changes with `encamp sync push`
 
 See [Configs](configs.md) for more information.
 
@@ -56,7 +56,7 @@ If this machine doesn't fit any existing target, create a new one:
    - `services`
 2. Add the target name to the `TARGETS` array in `scripts/settings.sh`
 3. Add any new user configurations for this target to `configs/user/` as stow packages
-4. Commit and push the changes with `encamp-sync push`
+4. Commit and push the changes with `encamp sync push`
 
 See [Architecture](architecture.md) for a full explanation of how target scripts work.
 
@@ -65,8 +65,8 @@ See [Architecture](architecture.md) for a full explanation of how target scripts
 Install `base` first, then the machine-specific target:
 
 ```sh
-encamp base all
-encamp <target> all
+encamp apply base
+encamp apply <target>
 ```
 
 If you only want to install certain modules, replace `all` with one of the following:

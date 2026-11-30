@@ -30,8 +30,7 @@ encamp/
 │       └── <hostname>/ # Applied only to that host
 ├── docs/               # Project documentation
 └── scripts/
-    ├── main.sh         # encamp <target> <module>
-    ├── sync.sh         # encamp-sync push|pull
+    ├── main.sh         # command dispatcher: apply, sync, status, guides, secrets, help
     ├── settings.sh     # User-adjustable settings
     ├── lib/            # Shared library functions
     └── targets/        # One script per target
@@ -108,8 +107,9 @@ Tests live in the `tests/` directory. Each file covers one script or library mod
 | `install_configs.bats` | `install_user_configs`, `install_system_configs` |
 | `install_services.bats` | `install_user_services`, `install_system_services` |
 | `settings.bats` | `TARGETS` array, directory variables, directory creation |
-| `main.bats` | `encamp` CLI — argument validation and state file recording |
-| `sync.bats` | `encamp-sync` CLI — push/pull behavior |
+| `main.bats` | `encamp` CLI — dispatch, help, `apply`, state file recording |
+| `sync.bats` | `encamp sync` (`lib/sync.sh`) — push/pull behavior |
+| `status.bats` | `encamp status` (`lib/status.sh`) |
 | `install.bats` | `install.sh` bootstrap — cloning, symlinks |
 | `secrets.bats` | `encamp secrets` (`lib/secrets.sh`) — init, unlock, status |
 | `guides.bats` | `encamp guides` (`lib/guides.sh`) — list, view, browse |
