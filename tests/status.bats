@@ -107,6 +107,19 @@ esac"
     ! grep -q 'fetch' "${MOCK_LOG}"
 }
 
+@test "status prints a STATUS heading after a blank line, without escape codes when piped" {
+    run_main status
+    [ "$status" -eq 0 ]
+    [[ "$output" == "encamp v"*$'\n\nSTATUS\nRepository   -> '* ]]
+    [[ "$output" != *$'\033'* ]]
+}
+
+@test "status underlines the heading on a terminal" {
+    run env HOME="${TEST_HOME}" PATH="${MOCK_BIN}:${PATH}" script -qec "bash '${MAIN}' status" /dev/null
+    [ "$status" -eq 0 ]
+    [[ "$output" == *$'\033[4mSTATUS\033[0m'* ]]
+}
+
 @test "status rejects arguments" {
     run_main status extra
     [ "$status" -eq 1 ]

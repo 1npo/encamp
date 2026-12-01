@@ -28,6 +28,13 @@ status_main() {
     local repo="${SHARE_DIR}" targets branch counts behind ahead dirty fetched note
 
     echo "encamp v${VERSION}"
+    echo
+    # Underline only on a terminal, so piped output has no escape codes
+    if [[ -t 1 ]]; then
+        printf '\033[4mSTATUS\033[0m\n'
+    else
+        echo "STATUS"
+    fi
     echo "Repository   -> ${repo}"
 
     if [[ -d "${repo}/.git" ]] && command -v git &>/dev/null; then
