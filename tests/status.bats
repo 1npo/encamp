@@ -34,7 +34,7 @@ teardown() {
     printf 'base\ndesktop\n' > "${TEST_HOME}/.local/state/encamp/targets"
     run_main status
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Targets:      base, desktop" ]]
+    [[ "$output" =~ "Targets      = base, desktop" ]]
 }
 
 @test "status reports a non-git checkout" {
@@ -51,7 +51,7 @@ teardown() {
 esac'
     run_main status
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Branch:       main" ]]
+    [[ "$output" =~ "Branch       = main" ]]
     [[ "$output" =~ "uncommitted changes" ]]
     [[ "$output" =~ "1 ahead, 2 behind" ]]
 }
@@ -70,7 +70,7 @@ esac"
     mock_git_upstream '0\t0'
     run_main status
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Upstream:     0 ahead, 0 behind"$'\n' ]]
+    [[ "$output" =~ "Upstream     = 0 ahead, 0 behind"$'\n' ]]
     grep -A100 'fetch --quiet' "${MOCK_LOG}" | grep -q 'rev-list'
     grep -q '^env: 0 ssh -o BatchMode=yes -o ConnectTimeout=5$' "${MOCK_LOG}"
 }
@@ -91,11 +91,11 @@ esac"
     mock_git_upstream '0\t2' 128
     run_main status
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Branch:       main" ]]
-    [[ "$output" =~ "Working tree: clean" ]]
+    [[ "$output" =~ "Branch       = main" ]]
+    [[ "$output" =~ "Working tree = clean" ]]
     [[ "$output" =~ "2 ahead, 0 behind (fetch failed, may be out of date)" ]]
-    [[ "$output" =~ "Targets:" ]]
-    [[ "$output" =~ "Command:" ]]
+    [[ "$output" =~ "Targets      = " ]]
+    [[ "$output" =~ "Command      = " ]]
 }
 
 @test "status does not fetch without an upstream" {
@@ -103,7 +103,7 @@ esac"
     make_mock_cmd "git" 0 'case "$*" in *@\{upstream\}*) exit 128 ;; esac'
     run_main status
     [ "$status" -eq 0 ]
-    [[ "$output" =~ "Upstream:     none" ]]
+    [[ "$output" =~ "Upstream     = none" ]]
     ! grep -q 'fetch' "${MOCK_LOG}"
 }
 
