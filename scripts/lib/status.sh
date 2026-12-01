@@ -28,11 +28,11 @@ status_main() {
     local repo="${SHARE_DIR}" targets branch counts behind ahead dirty fetched note
 
     echo "encamp v${VERSION}"
-    echo "Repository: ${repo}"
+    echo "Repository:   ${repo}"
 
     if [[ -d "${repo}/.git" ]] && command -v git &>/dev/null; then
         branch=$(git -C "${repo}" rev-parse --abbrev-ref HEAD 2>/dev/null)
-        echo "Branch:     ${branch:-unknown}"
+        echo "Branch:       ${branch:-unknown}"
         if [[ -n "$(git -C "${repo}" status --porcelain 2>/dev/null)" ]]; then
             dirty="uncommitted changes (encamp sync push)"
         else
@@ -54,24 +54,24 @@ status_main() {
             elif (( behind > 0 )); then
                 note=" (run: encamp sync pull)"
             fi
-            echo "Upstream:   ${ahead} ahead, ${behind} behind${note}"
+            echo "Upstream:     ${ahead} ahead, ${behind} behind${note}"
         else
-            echo "Upstream:   none"
+            echo "Upstream:     none"
         fi
     else
-        echo "Branch:     (not a git checkout)"
+        echo "Branch:       (not a git checkout)"
     fi
 
     if [[ -s "${STATE_DIR}/targets" ]]; then
         targets=$(paste -sd, "${STATE_DIR}/targets" | sed 's/,/, /g')
-        echo "Targets:    ${targets}"
+        echo "Targets:      ${targets}"
     else
-        echo "Targets:    none applied (run: encamp apply <target>)"
+        echo "Targets:      none applied (run: encamp apply <target>)"
     fi
 
     if [[ -e "${BIN_DIR}/encamp" ]]; then
-        echo "Command:    ${BIN_DIR}/encamp"
+        echo "Command:      ${BIN_DIR}/encamp"
     else
-        echo "Command:    encamp not found in ${BIN_DIR}"
+        echo "Command:      encamp not found in ${BIN_DIR}"
     fi
 }
