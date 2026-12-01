@@ -51,6 +51,7 @@ packages() {
         gh
         figlet
         minisign
+        kitty-terminfo
     )
     local PACKAGES_CARGO=(
         vivid
