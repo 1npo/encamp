@@ -32,10 +32,6 @@ install_fnm() {
     "${BIN_DIR}/fnm" install --lts
 }
 
-install_herdr() {
-    curl -fsSL https://herdr.dev/install.sh | sh
-}
-
 add_microsoft_apt_repo() (
     # Adds Microsoft's apt repo once (https://learn.microsoft.com/en-us/dotnet/core/install/linux-debian)
     dpkg -s packages-microsoft-prod &>/dev/null && return 0
