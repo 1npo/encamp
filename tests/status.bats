@@ -56,6 +56,57 @@ esac'
     [[ "$output" =~ "1 ahead, 2 behind" ]]
 }
 
+# A git mock with an upstream. $1: "behind<TAB>ahead" counts, $2: exit code of git fetch
+mock_git_upstream() {
+    mkdir -p "${TEST_HOME}/.local/share/encamp/.git"
+    make_mock_cmd "git" 0 "case \"\$3\" in
+  rev-parse) echo main ;;
+  rev-list) printf '%b\\n' '$1' ;;
+  fetch) echo \"env: \${GIT_TERMINAL_PROMPT} \${GIT_SSH_COMMAND}\" >> \"\${MOCK_LOG}\"; exit ${2:-0} ;;
+esac"
+}
+
+@test "status fetches before comparing, without prompting" {
+    mock_git_upstream '0\t0'
+    run_main status
+    [ "$status" -eq 0 ]
+    [[ "$output" =~ "Upstream:   0 ahead, 0 behind"$'\n' ]]
+    grep -A100 'fetch --quiet' "${MOCK_LOG}" | grep -q 'rev-list'
+    grep -q '^env: 0 ssh -o BatchMode=yes -o ConnectTimeout=5$' "${MOCK_LOG}"
+}
+
+@test "status suggests sync pull when behind" {
+    mock_git_upstream '1\t0'
+    run_main status
+    [[ "$output" =~ "0 ahead, 1 behind (run: encamp sync pull)" ]]
+}
+
+@test "status says when the branches have diverged" {
+    mock_git_upstream '1\t2'
+    run_main status
+    [[ "$output" =~ "2 ahead, 1 behind (diverged" ]]
+}
+
+@test "status still reports local state when the fetch fails" {
+    mock_git_upstream '0\t2' 128
+    run_main status
+    [ "$status" -eq 0 ]
+    [[ "$output" =~ "Branch:     main" ]]
+    [[ "$output" =~ "Working tree: clean" ]]
+    [[ "$output" =~ "2 ahead, 0 behind (fetch failed, may be out of date)" ]]
+    [[ "$output" =~ "Targets:" ]]
+    [[ "$output" =~ "Command:" ]]
+}
+
+@test "status does not fetch without an upstream" {
+    mkdir -p "${TEST_HOME}/.local/share/encamp/.git"
+    make_mock_cmd "git" 0 'case "$*" in *@\{upstream\}*) exit 128 ;; esac'
+    run_main status
+    [ "$status" -eq 0 ]
+    [[ "$output" =~ "Upstream:   none" ]]
+    ! grep -q 'fetch' "${MOCK_LOG}"
+}
+
 @test "status rejects arguments" {
     run_main status extra
     [ "$status" -eq 1 ]

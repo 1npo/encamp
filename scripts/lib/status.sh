@@ -9,6 +9,13 @@ status_usage() {
     echo "Usage: encamp status"
     echo
     echo "Show the version, applied targets, and repository state on this machine."
+    echo "It fetches from the git remote first. If that fails, it reports the state as of the last fetch."
+}
+
+# Update the remote-tracking branches. This must never prompt or hang, because status has to work without a network.
+status_fetch() {
+    GIT_TERMINAL_PROMPT=0 GIT_ASKPASS="" GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=5" \
+        timeout -k 2 10 git -C "$1" fetch --quiet &>/dev/null </dev/null
 }
 
 status_main() {
@@ -18,7 +25,7 @@ status_main() {
         *) log "Error: 'encamp status' takes no arguments. Run 'encamp status help'."; return 1 ;;
     esac
 
-    local repo="${SHARE_DIR}" targets branch counts behind ahead dirty
+    local repo="${SHARE_DIR}" targets branch counts behind ahead dirty fetched note
 
     echo "encamp v${VERSION}"
     echo "Repository: ${repo}"
@@ -32,9 +39,22 @@ status_main() {
             dirty="clean"
         fi
         echo "Working tree: ${dirty}"
+        fetched="yes"
+        # Without an upstream there is nothing to compare, so don't touch the network
+        if git -C "${repo}" rev-parse --abbrev-ref '@{upstream}' &>/dev/null; then
+            status_fetch "${repo}" || fetched=""
+        fi
         if counts=$(git -C "${repo}" rev-list --left-right --count '@{upstream}...HEAD' 2>/dev/null); then
             read -r behind ahead <<< "$counts"
-            echo "Upstream:   ${ahead} ahead, ${behind} behind (as of last fetch)"
+            note=""
+            if [[ -z "${fetched}" ]]; then
+                note=" (fetch failed, may be out of date)"
+            elif (( behind > 0 && ahead > 0 )); then
+                note=" (diverged: encamp sync pull can't fast-forward)"
+            elif (( behind > 0 )); then
+                note=" (run: encamp sync pull)"
+            fi
+            echo "Upstream:   ${ahead} ahead, ${behind} behind${note}"
         else
             echo "Upstream:   none"
         fi

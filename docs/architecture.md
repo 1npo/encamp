@@ -64,7 +64,7 @@ encamp/
 2. `encamp secrets <command>` sources `lib/secrets.sh`, runs the command, and exits. It doesn't take a target, and it doesn't record one in the state file. See [the secrets guide](guides/secrets.md).
 3. `encamp guides [list|<name>]` sources `lib/guides.sh` before the startup banner (it's interactive), opens the fzf/glow browser or renders one guide, and exits. It doesn't take a target or touch the state file.
 4. `encamp sync <push|pull>` sources `lib/sync.sh` before the startup banner and exits.
-5. `encamp status` sources `lib/status.sh` before the startup banner and prints the version, targets and repo state. It changes nothing.
+5. `encamp status` sources `lib/status.sh` before the startup banner and prints the version, targets and repo state. It runs `git fetch`, which updates only Git's record of the remote; it changes no branches or files in the working tree.
 6. `encamp apply <target> [module]` does the following:
     1. Sources `settings.sh` and `lib/utils.sh`
     2. Validates user inputs or prints usage information
