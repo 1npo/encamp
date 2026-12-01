@@ -18,14 +18,13 @@ _import; unset -f _import
 packages() {
     local PACKAGES_APT=(irssi rtorrent)
     run_step install_via_apt "" "${PACKAGES_APT[@]}"
-    run_step install_herdr herdr
     run_step install_dotnet_runtime dotnet
     # No skip check: the runtime puts `dotnet` in $PATH without an SDK, and apt upgrades an older SDK
     run_step install_dotnet_sdk ""
 }
 
 config_user() {
-    local CONFIGS=(irssi herdr)
+    local CONFIGS=(irssi)
     run_step install_user_configs "" "${CONFIGS[@]}"
 }
 
