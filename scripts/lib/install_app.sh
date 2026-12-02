@@ -32,6 +32,27 @@ install_fnm() {
     "${BIN_DIR}/fnm" install --lts
 }
 
+install_skills() {
+    # Clones the skills repo into SKILLS_DIR and points ~/.claude/skills at it.
+    # Never replaces a real ~/.claude/skills: that would hide or destroy skills already there.
+    if [ -d "${SKILLS_DIR}/.git" ]; then
+        log "Updating skills in ${SKILLS_DIR}..."
+        git -C "${SKILLS_DIR}" pull --ff-only || return 1
+    else
+        log "Cloning skills into ${SKILLS_DIR}..."
+        mkdir -p "$(dirname "${SKILLS_DIR}")"
+        git clone "${SKILLS_REPO_URL}" "${SKILLS_DIR}" || return 1
+    fi
+
+    if [ -e "${CLAUDE_SKILLS_LINK}" ] && [ ! -L "${CLAUDE_SKILLS_LINK}" ]; then
+        log "Error: ${CLAUDE_SKILLS_LINK} exists and is not a symlink. Move it aside, then run again"
+        return 1
+    fi
+    mkdir -p "$(dirname "${CLAUDE_SKILLS_LINK}")"
+    ln -sfn "${SKILLS_DIR}" "${CLAUDE_SKILLS_LINK}"
+    log "Linked ${CLAUDE_SKILLS_LINK} -> ${SKILLS_DIR}"
+}
+
 add_microsoft_apt_repo() (
     # Adds Microsoft's apt repo once (https://learn.microsoft.com/en-us/dotnet/core/install/linux-debian)
     dpkg -s packages-microsoft-prod &>/dev/null && return 0
