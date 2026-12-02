@@ -13,6 +13,11 @@ TARGETS=(
 # Remote used by encamp sync. The host is an alias from ~/.ssh/config, which selects the SSH identity.
 SYNC_REMOTE_URL="github-1npo:1npo/encamp.git"
 
+# Skills live in their own repo, cloned to ~/.agents/skills and exposed to Claude Code as ~/.claude/skills
+SKILLS_REPO_URL="https://github.com/1npo/skills.git"
+SKILLS_DIR="${HOME}/.agents/skills"
+CLAUDE_SKILLS_LINK="${HOME}/.claude/skills"
+
 ARCH="x86_64"  # One of x86_64, arm64
 
 BIN_DIR="${HOME}/.local/bin"
