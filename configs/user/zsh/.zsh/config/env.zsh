@@ -14,8 +14,9 @@ export XDG_DATA_HOME="$HOME/.local/share"
 #
 #	1. The local project's `.venv/bin`
 #	2. The user's local binaries folder (~/.local/bin)
-#	3. The user's general-purpose `~/.venv/bin`
-export PATH_USER=".venv/bin:$HOME/.local/bin:$HOME/.venv/bin:$HOME/.cargo/bin:$HOME/.local/kitty.app/bin"
+#	3. The user's gists (~/.local/bin/gists/gists, cloned by encamp's base target)
+#	4. The user's general-purpose `~/.venv/bin`
+export PATH_USER=".venv/bin:$HOME/.local/bin:$HOME/.local/bin/gists/gists:$HOME/.venv/bin:$HOME/.cargo/bin:$HOME/.local/kitty.app/bin"
 export PATH_SYSTEM="/usr/local/bin:/usr/bin:/bin:/usr/games"
 export PATH="$PATH_USER:$PATH_SYSTEM"
 

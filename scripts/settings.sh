@@ -18,6 +18,11 @@ SKILLS_REPO_URL="https://github.com/1npo/skills.git"
 SKILLS_DIR="${HOME}/.agents/skills"
 CLAUDE_SKILLS_LINK="${HOME}/.claude/skills"
 
+# Assorted single-file scripts, cloned into ~/.local/bin/gists. The scripts themselves live in its
+# gists/ folder, which configs/user/zsh adds to PATH.
+GISTS_REPO_URL="https://github.com/1npo/gists.git"
+GISTS_DIR="${HOME}/.local/bin/gists"
+
 ARCH="x86_64"  # One of x86_64, arm64
 
 BIN_DIR="${HOME}/.local/bin"

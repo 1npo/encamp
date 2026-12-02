@@ -53,6 +53,18 @@ install_skills() {
     log "Linked ${CLAUDE_SKILLS_LINK} -> ${SKILLS_DIR}"
 }
 
+install_gists() {
+    # Clones the gists repo into GISTS_DIR, or fast-forwards an existing clone.
+    if [ -d "${GISTS_DIR}/.git" ]; then
+        log "Updating gists in ${GISTS_DIR}..."
+        git -C "${GISTS_DIR}" pull --ff-only || return 1
+    else
+        log "Cloning gists into ${GISTS_DIR}..."
+        mkdir -p "$(dirname "${GISTS_DIR}")"
+        git clone "${GISTS_REPO_URL}" "${GISTS_DIR}" || return 1
+    fi
+}
+
 add_microsoft_apt_repo() (
     # Adds Microsoft's apt repo once (https://learn.microsoft.com/en-us/dotnet/core/install/linux-debian)
     dpkg -s packages-microsoft-prod &>/dev/null && return 0
