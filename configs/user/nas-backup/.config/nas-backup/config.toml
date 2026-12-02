@@ -1,0 +1,53 @@
+# nas-backup config. Strings written as "pass:<entry>" are read from `pass` at runtime.
+# Used by nas_backup.py from 1npo/gists (installed at ~/.local/bin/gists/gists). Setup and
+# restore steps are in the script's docstring. This file holds no secrets: only pass entry names.
+
+[source]
+path = "/mnt/net/apothiki/media"
+# A file that must exist at the top of `path`. Its absence means the share isn't mounted.
+sentinel = ".nas-backup-sentinel"
+# Abort before backing up if the file count dropped by more than this since the last snapshot.
+max_file_drop_percent = 10
+
+[restic]
+password = "pass:nas-backup/restic-password"
+# How long to wait for `pass` before giving up (a locked gpg-agent would hang forever).
+pass_timeout_seconds = 30
+
+[retention]
+keep_daily = 7
+keep_weekly = 4
+keep_monthly = 6
+
+[schedule]
+# Day of the month to prune (frees space from forgotten snapshots) and to check
+# integrity. A missed day runs at the next opportunity that month.
+prune_day = 1
+check_day = 15
+check_read_subset = "5%"
+
+[size_alerts]
+# Decimal units, like storage providers bill: 1 TB = 1000 GB.
+warn_tb = 4.5
+alert_tb = 5.0
+# Past alert_tb, alert again every this many GB of growth.
+step_gb = 10
+
+[email]
+enabled = true
+host = "127.0.0.1"
+port = 1025
+starttls = true
+# Proton Bridge uses a self-signed certificate.
+verify_tls = false
+username = "pass:nas-backup/email/from"
+password = "pass:proton-bridge-smtp"
+from = "pass:nas-backup/email/from"
+to = "pass:nas-backup/email/to"
+
+# One block per destination. They're backed up in this order, one at a time.
+[[repos]]
+name = "hetzner"
+repository = "pass:nas-backup/hetzner/repository"
+# Optional. Checked to be loaded in ssh-agent (via its .pub) before using the repo.
+ssh_key = "~/.ssh/nas_backup_hetzner"

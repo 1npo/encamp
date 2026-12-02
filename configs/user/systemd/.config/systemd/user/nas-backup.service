@@ -1,0 +1,13 @@
+[Unit]
+Description=Encrypted backup of the NAS Media share with restic (nas_backup.py from 1npo/gists)
+After=network-online.target ssh-agent.service protonmail-bridge.service
+
+[Service]
+Type=oneshot
+# Restic reaches the storage box over SFTP with a key held in this agent.
+Environment=SSH_AUTH_SOCK=%t/ssh-agent.sock
+ExecStart=%h/.local/bin/uv run --script %h/.local/bin/gists/gists/nas_backup.py run
+# The first upload takes days. The timer won't start a second run while this one is active.
+TimeoutStartSec=infinity
+Nice=10
+IOSchedulingClass=idle

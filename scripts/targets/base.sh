@@ -76,6 +76,7 @@ packages() {
     run_step install_bitwarden bw
     run_step install_neovim nvim "deb"
     run_step install_skills ""
+    run_step install_gists ""
 }
 
 config_user() {

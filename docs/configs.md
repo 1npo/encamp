@@ -30,6 +30,8 @@ Each target's `config_user` function lists which packages to stow for that machi
 
 Skills are not part of this repo. The `base` target's `packages` module clones [1npo/skills](https://github.com/1npo/skills) into `~/.agents/skills` and symlinks `~/.claude/skills` to it. Edit and commit skills in that clone. The installer refuses to replace a real `~/.claude/skills` directory, so move it aside first.
 
+Gists are not part of this repo either. The `base` target's `packages` module clones [1npo/gists](https://github.com/1npo/gists) into `~/.local/bin/gists`, or fast-forwards an existing clone, and the `zsh` package puts its `gists/` folder (`~/.local/bin/gists/gists`) on `PATH`. The `lan-services` target's `nas-backup` timer runs `nas_backup.py` from there, with its config in the `nas-backup` package. That config only names `pass` entries, so it holds no secrets.
+
 If `~/.claude` already exists as a directory, Stow links the package's files inside it instead. It won't replace an existing regular file: if the machine has its own `~/.claude/settings.json` or `~/.claude/statusline-command.sh`, move it aside before re-stowing the `claude` package.
 
 Stow creates this single symlink only if `~/.claude` doesn't exist yet. On a new machine, run `config-user` before starting Claude Code.
