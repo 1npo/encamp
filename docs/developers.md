@@ -24,7 +24,6 @@ encamp/
 ├── VERSION             # Version string
 ├── configs/
 │   ├── user/           # Dotfiles as stow packages
-│   ├── greetd/         # Greeter config, installed by the desktop target
 │   └── system/
 │       ├── _base/      # Applied to every host
 │       └── <hostname>/ # Applied only to that host
@@ -103,6 +102,7 @@ Tests live in the `tests/` directory. Each file covers one script or library mod
 | File | Covers |
 |---|---|
 | `utils.bats` | `log`, `run_step`, `cleanup`, `VERSION` |
+| `install_nvidia.bats` | `install_nvidia_drivers` |
 | `install_via.bats` | `install_via_apt`, `install_via_cargo`, `install_via_pip` |
 | `install_configs.bats` | `install_user_configs`, `install_system_configs` |
 | `install_services.bats` | `install_user_services`, `install_system_services` |

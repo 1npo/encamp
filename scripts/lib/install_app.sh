@@ -234,9 +234,9 @@ install_noctalia() {
 install_greetd() {
     # Debian's package, not a cargo build: it also ships the systemd unit, PAM files,
     # a default /etc/greetd/config.toml and the _greetd user. The greeter is wlgreet.
+    # /etc/greetd/config.toml itself is a system config: configs/system/<host>/etc/greetd/config.toml.
     install_via_apt greetd || return 1
     sudo usermod -aG video _greetd || return 1
-    sudo install -m 644 "${SHARE_DIR}/configs/greetd/config.toml" /etc/greetd/config.toml || return 1
 
     # --force repoints display-manager.service from SDDM (installed with kde-plasma-desktop).
     # No --now: starting greetd here could disrupt the running session. It starts at next boot.
@@ -251,4 +251,51 @@ install_greetd() {
         sudo -u _greetd ln -sf /dev/null "${unit_dir}/${unit}" || return 1
     done
     sudo -u _greetd ls -l "$unit_dir"
+}
+
+install_nvidia_drivers() {
+    # Installs Debian's packaged proprietary NVIDIA driver (DKMS) in place of nouveau, which crashes Sway
+    # on this hardware. See docs/guides/nvidia-drivers.md. A reboot is needed before the driver loads.
+    #
+    # Trust comes from Debian's archive keys, which apt checks on every 'apt update'. Before relying on them,
+    # confirm the installed keyring matches the fingerprints Debian publishes at
+    # https://ftp-master.debian.org/keys.html
+    local keyring_dir="/usr/share/keyrings"
+    local -A key_fingerprints=(
+        [debian-archive-trixie-automatic.pgp]="04B54C3CDCA79751B16BC6B5225629DF75B188BD"
+        [debian-archive-trixie-security-automatic.pgp]="5E04A1E3223A19A20706E20F9904613D4CCE68C6"
+        [debian-archive-trixie-stable.pgp]="41587F7DB8C774BCCF131416762F67A0B2C39DE4"
+    )
+    local key fpr
+
+    dpkg -V debian-archive-keyring || { log "Error: debian-archive-keyring has been modified"; return 1; }
+    for key in "${!key_fingerprints[@]}"; do
+        if ! gpg --show-keys --with-colons "${keyring_dir}/${key}" | awk -F: '$1 == "fpr" {print $10}' |
+            grep -qx "${key_fingerprints[$key]}"; then
+            log "Error: ${keyring_dir}/${key} does not contain Debian's published fingerprint ${key_fingerprints[$key]}"
+            return 1
+        fi
+    done
+
+    # Enable contrib and non-free, which is where nvidia-driver lives (non-free-firmware does not include it)
+    local list_file
+    for list_file in /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources; do
+        [[ -f "$list_file" ]] || continue
+        sudo cp -n "$list_file" "${list_file}.encamp-bak" || return 1
+        if [[ "$list_file" == *.sources ]]; then
+            sudo sed -i -E '/^Components:/ {/ non-free( |$)/! s/$/ non-free/; / contrib( |$)/! s/$/ contrib/}' "$list_file" || return 1
+        else
+            sudo sed -i -E '/^deb(-src)? .*(deb\.debian\.org|security\.debian\.org)/ {/ non-free( |$)/! s/$/ non-free/; / contrib( |$)/! s/$/ contrib/}' "$list_file" || return 1
+        fi
+    done
+
+    # A failed signature check makes apt update exit nonzero (NO_PUBKEY, EXPKEYSIG, not signed)
+    sudo apt-get update || { log "Error: apt update failed. Do not continue if it reported a signature problem"; return 1; }
+    install_via_apt linux-headers-amd64 nvidia-driver firmware-misc-nonfree || return 1
+
+    # nvidia-drm modesetting is a system config (configs/system/<host>/etc/modprobe.d), applied by config-system.
+    # Debian's package already blacklists nouveau and rebuilds the initramfs for it.
+    dkms status
+    log "NVIDIA driver installed. Run the config-system module too, then reboot and run 'nvidia-smi' to verify."
+    log "Sway needs --unsupported-gpu with this driver: see 'encamp guides nvidia-drivers'."
 }

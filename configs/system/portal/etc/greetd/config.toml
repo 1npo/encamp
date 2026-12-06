@@ -1,4 +1,4 @@
-# Installed to /etc/greetd/config.toml by install_greetd (desktop target)
+# Installed to /etc/greetd/config.toml by install_system_configs (host: portal)
 
 [terminal]
 vt = 7

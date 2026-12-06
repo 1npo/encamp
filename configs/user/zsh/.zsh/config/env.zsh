@@ -2,6 +2,8 @@ HISTSIZE=100000
 SAVEHIST=100000
 HISTFILE=~/.zsh/history
 
+export CAMP="$HOME/.local/share/encamp"
+
 export EDITOR="/usr/bin/nvim"
 export SHELL="/usr/bin/zsh"
 
@@ -33,7 +35,7 @@ export LS_COLORS="$(vivid generate molokai)"
 export DISABLE_AUTO_TITLE="true"
 export ELECTRON_OZONE_PLATFORM_HINT="wayland"
 
-export SYSTEMD_UNIT_PATH="${HOME}/.local/share/encamp/configs/user/systemd/.config/systemd:$SYSTEMD_UNIT_PATH"
+export SYSTEMD_UNIT_PATH="${CAMP}/configs/user/systemd/.config/systemd:$SYSTEMD_UNIT_PATH"
 
 # fnm (Node version manager); switches versions automatically on `cd` into a directory with .nvmrc/.node-version
 if command -v fnm &>/dev/null; then

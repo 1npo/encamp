@@ -82,7 +82,7 @@ Once you've applied the changes to `configs/system/`, use `encamp sync` to keep 
 
 ## Greeter configuration
 
-`configs/greetd/config.toml` runs `wlgreet` as the greeter. `encamp apply desktop packages` copies it to `/etc/greetd/config.toml` on any desktop host.
+greetd's configuration is a system config like any other: `configs/system/<hostname>/etc/greetd/config.toml` runs `wlgreet` as the greeter, and `configs/system/stargate/etc/greetd/wlgreet.toml` sets the session it starts. `encamp apply desktop config-system` copies them to `/etc/greetd/`. `install_greetd` only installs the package and enables the service.
 
 ## Synchronizing configurations across machines
 

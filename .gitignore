@@ -5,6 +5,11 @@ configs/user/claude/.claude/*
 !configs/user/claude/.claude/settings.json
 !configs/user/claude/.claude/statusline-command.sh
 
+# gnupg: ~/.gnupg is a symlink into this repo, so it also holds keys and keyring state.
+# Ignore everything there except the gpg-agent config, so new files gpg adds are ignored by default.
+configs/user/gnupg/.gnupg/*
+!configs/user/gnupg/.gnupg/gpg-agent.conf
+
 # ssh
 **/.ssh/id_*
 **/.ssh/authorized_keys*
@@ -28,8 +33,6 @@ configs/user/claude/.claude/*
 # secrets
 token.json
 credentials.json
-**/.gnupg/pubring.kbx
-**/.gnupg/trustdb.gpg
 
 **/__pycache__/**
 

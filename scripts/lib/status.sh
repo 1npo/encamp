@@ -25,7 +25,7 @@ status_main() {
         *) log "Error: 'encamp status' takes no arguments. Run 'encamp status help'."; return 1 ;;
     esac
 
-    local repo="${SHARE_DIR}" targets branch counts behind ahead dirty fetched note
+    local repo="${SHARE_DIR}" targets branch counts behind ahead dirty changes fetched note
 
     echo "encamp v${VERSION}"
     echo
@@ -35,13 +35,22 @@ status_main() {
     else
         echo "STATUS"
     fi
+    if [[ -e "${BIN_DIR}/encamp" ]]; then
+        echo "Command      -> ${BIN_DIR}/encamp"
+    else
+        echo "Command      -> encamp not found in ${BIN_DIR}"
+    fi
     echo "Repository   -> ${repo}"
 
     if [[ -d "${repo}/.git" ]] && command -v git &>/dev/null; then
         branch=$(git -C "${repo}" rev-parse --abbrev-ref HEAD 2>/dev/null)
         echo "Branch       -> ${branch:-unknown}"
-        if [[ -n "$(git -C "${repo}" status --porcelain 2>/dev/null)" ]]; then
-            dirty="uncommitted changes (encamp sync push)"
+        # Count the same entries 'encamp sync push' lists (an untracked directory counts once)
+        changes=$(git -C "${repo}" status --porcelain 2>/dev/null | wc -l)
+        if (( changes == 1 )); then
+            dirty="1 uncommitted change (encamp sync push)"
+        elif (( changes > 1 )); then
+            dirty="${changes} uncommitted changes (encamp sync push)"
         else
             dirty="clean"
         fi
@@ -74,11 +83,5 @@ status_main() {
         echo "Targets      -> ${targets}"
     else
         echo "Targets      -> none applied (run: encamp apply <target>)"
-    fi
-
-    if [[ -e "${BIN_DIR}/encamp" ]]; then
-        echo "Command      -> ${BIN_DIR}/encamp"
-    else
-        echo "Command      -> encamp not found in ${BIN_DIR}"
     fi
 }

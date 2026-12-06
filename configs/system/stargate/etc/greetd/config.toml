@@ -1,0 +1,11 @@
+# Installed to /etc/greetd/config.toml by install_system_configs (host: stargate)
+
+[terminal]
+vt = 7
+
+# The greeter: wlgreet, running inside its own sway instance.
+# --unsupported-gpu is required by the proprietary NVIDIA driver (see the nvidia-drivers guide).
+# /etc/greetd/sway-config and /etc/greetd/wlgreet.toml come from the wlgreet package.
+[default_session]
+command = "sway --unsupported-gpu --config /etc/greetd/sway-config"
+user = "_greetd"

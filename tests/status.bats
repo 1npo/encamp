@@ -52,8 +52,19 @@ esac'
     run_main status
     [ "$status" -eq 0 ]
     [[ "$output" =~ "Branch       -> main" ]]
-    [[ "$output" =~ "uncommitted changes" ]]
+    [[ "$output" =~ "1 uncommitted change (encamp sync push)" ]]
     [[ "$output" =~ "1 ahead, 2 behind" ]]
+}
+
+@test "status counts uncommitted changes" {
+    mkdir -p "${TEST_HOME}/.local/share/encamp/.git"
+    make_mock_cmd "git" 0 'case "$*" in
+  *rev-parse*) echo main ;;
+  *status*) printf " M a.txt\n?? b.txt\n D c.txt\n" ;;
+  *rev-list*) echo "0	0" ;;
+esac'
+    run_main status
+    [[ "$output" =~ "3 uncommitted changes (encamp sync push)" ]]
 }
 
 # A git mock with an upstream. $1: "behind<TAB>ahead" counts, $2: exit code of git fetch
@@ -110,7 +121,7 @@ esac"
 @test "status prints a STATUS heading after a blank line, without escape codes when piped" {
     run_main status
     [ "$status" -eq 0 ]
-    [[ "$output" == "encamp v"*$'\n\nSTATUS\nRepository   -> '* ]]
+    [[ "$output" == "encamp v"*$'\n\nSTATUS\nCommand      -> '* ]]
     [[ "$output" != *$'\033'* ]]
 }
 

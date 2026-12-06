@@ -52,6 +52,7 @@ packages() {
         figlet
         minisign
         kitty-terminfo
+        systemd-coredump
     )
     local PACKAGES_CARGO=(
         vivid
