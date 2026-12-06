@@ -27,14 +27,13 @@ status_main() {
 
     local repo="${SHARE_DIR}" targets branch counts behind ahead dirty changes fetched note
 
-    echo "encamp v${VERSION}"
-    echo
     # Underline only on a terminal, so piped output has no escape codes
     if [[ -t 1 ]]; then
         printf '\033[4mSTATUS\033[0m\n'
     else
         echo "STATUS"
     fi
+    echo "Version      -> encamp v${VERSION}"
     if [[ -e "${BIN_DIR}/encamp" ]]; then
         echo "Command      -> ${BIN_DIR}/encamp"
     else

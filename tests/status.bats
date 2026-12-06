@@ -118,10 +118,10 @@ esac"
     ! grep -q 'fetch' "${MOCK_LOG}"
 }
 
-@test "status prints a STATUS heading after a blank line, without escape codes when piped" {
+@test "status starts with the STATUS heading and Version and Command lines, without escape codes when piped" {
     run_main status
     [ "$status" -eq 0 ]
-    [[ "$output" == "encamp v"*$'\n\nSTATUS\nCommand      -> '* ]]
+    [[ "$output" == "STATUS"$'\n'"Version      -> encamp v"*$'\n'"Command      -> "* ]]
     [[ "$output" != *$'\033'* ]]
 }
 

@@ -151,7 +151,7 @@ encamp sync push "updated zsh config"
 
 ### encamp status
 
-Shows the version, the repository path, branch, working tree state, how far it is ahead of or behind its upstream, the targets applied on this machine, and whether the `encamp` command is installed.
+Shows the version, whether the `encamp` command is installed, the repository path, branch, working tree state (with the number of uncommitted changes), how far it is ahead of or behind its upstream, and the targets applied on this machine.
 
 Before comparing, `status` runs `git fetch`, which doesn't change your branch or files. It never prompts for a password or passphrase, and it gives up after about 10 seconds. If the fetch fails (for example, with no network, or with an SSH key that needs a passphrase and isn't loaded in your SSH agent), `status` still reports everything, and marks the upstream counts as `(fetch failed, may be out of date)`.
 
