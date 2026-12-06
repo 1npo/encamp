@@ -79,6 +79,7 @@ packages() {
     run_step install_claude claude
     run_step install_skills ""
     run_step install_gists ""
+    run_step install_figlet_fonts ""
 }
 
 config_user() {

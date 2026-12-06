@@ -23,6 +23,11 @@ CLAUDE_SKILLS_LINK="${HOME}/.claude/skills"
 GISTS_REPO_URL="https://github.com/1npo/gists.git"
 GISTS_DIR="${HOME}/.local/bin/gists"
 
+# Extra figlet fonts (Nancyj and many more), cloned to the directory the figlet alias in
+# configs/user/zsh points at with -d
+FIGLET_FONTS_REPO_URL="https://github.com/xero/figlet-fonts.git"
+FIGLET_FONTS_DIR="${HOME}/.local/share/figlet"
+
 ARCH="x86_64"  # One of x86_64, arm64
 
 BIN_DIR="${HOME}/.local/bin"

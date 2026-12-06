@@ -90,6 +90,18 @@ install_gists() {
     fi
 }
 
+install_figlet_fonts() {
+    # Clones the figlet-fonts repo into FIGLET_FONTS_DIR, or fast-forwards an existing clone.
+    if [ -d "${FIGLET_FONTS_DIR}/.git" ]; then
+        log "Updating figlet fonts in ${FIGLET_FONTS_DIR}..."
+        git -C "${FIGLET_FONTS_DIR}" pull --ff-only || return 1
+    else
+        log "Cloning figlet fonts into ${FIGLET_FONTS_DIR}..."
+        mkdir -p "$(dirname "${FIGLET_FONTS_DIR}")"
+        git clone "${FIGLET_FONTS_REPO_URL}" "${FIGLET_FONTS_DIR}" || return 1
+    fi
+}
+
 add_microsoft_apt_repo() (
     # Adds Microsoft's apt repo once (https://learn.microsoft.com/en-us/dotnet/core/install/linux-debian)
     dpkg -s packages-microsoft-prod &>/dev/null && return 0
