@@ -13,12 +13,12 @@ _import() {
     source "${script_dir}/../lib/install_services.sh"
     source "${script_dir}/../lib/install_configs.sh"
 }
-_import; unset -f _import
+_import
+unset -f _import
 
 packages() {
     local PACKAGES_APT=(
-        alacritty
-        kde-plasma-desktop
+        # kde-plasma-desktop
         xdg-utils
         qbittorrent
         vlc
@@ -31,15 +31,15 @@ packages() {
         wlgreet
     )
 
-    run_step install_via_apt    ""          "${PACKAGES_APT[@]}"
-    run_step install_kitty      kitty
-    run_step install_vscode     code
-    run_step install_steam      steam
-    run_step install_obsidian   obsidian
+    run_step install_via_apt "" "${PACKAGES_APT[@]}"
+    run_step install_kitty kitty
+    run_step install_vscode code
+    run_step install_steam steam
+    run_step install_obsidian obsidian
     run_step install_claude_desktop claude-desktop
-    run_step install_noctalia   noctalia
+    run_step install_noctalia noctalia
     run_step install_nvidia_drivers ""
-    run_step install_greetd     ""
+    run_step install_greetd ""
 }
 
 config_user() {
@@ -64,4 +64,3 @@ services() {
     run_step install_user_services "" "${USER_SERVICES[@]}"
     # run_step install_system_services
 }
-
