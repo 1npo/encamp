@@ -32,6 +32,31 @@ install_fnm() {
     "${BIN_DIR}/fnm" install --lts
 }
 
+install_claude() {
+    # Installs Claude Code with the native installer (to ~/.local/bin/claude). Re-run `claude update` to update.
+    curl -fsSL https://claude.ai/install.sh | bash
+}
+
+install_claude_desktop() {
+    # Installs Anthropic's official Claude Desktop (beta) from their apt repo, not a community repackaging.
+    # https://code.claude.com/docs/en/desktop-linux
+    local keyring="/usr/share/keyrings/claude-desktop-archive-keyring.asc"
+    local fingerprint="31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE"
+
+    install_via_apt curl gnupg || return 1
+    sudo curl -fsSLo "$keyring" https://downloads.claude.ai/claude-desktop/key.asc || return 1
+    # Refuse to trust the repo unless the key is exactly Anthropic's published one
+    if ! gpg --show-keys --with-colons "$keyring" | awk -F: '$1 == "fpr" {print $10}' | grep -qx "$fingerprint"; then
+        log "Error: ${keyring} does not match Anthropic's signing key fingerprint. Removing it"
+        sudo rm -f "$keyring"
+        return 1
+    fi
+    echo "deb [arch=amd64,arm64 signed-by=${keyring}] https://downloads.claude.ai/claude-desktop/apt/stable stable main" |
+        sudo tee /etc/apt/sources.list.d/claude-desktop.list >/dev/null || return 1
+    sudo apt update || return 1
+    install_via_apt claude-desktop
+}
+
 install_skills() {
     # Clones the skills repo into SKILLS_DIR and points ~/.claude/skills at it.
     # Never replaces a real ~/.claude/skills: that would hide or destroy skills already there.

@@ -35,6 +35,7 @@ packages() {
     run_step install_vscode     code
     run_step install_steam      steam
     run_step install_obsidian   obsidian
+    run_step install_claude_desktop claude-desktop
     run_step install_noctalia   noctalia
     run_step install_greetd     ""
 }
