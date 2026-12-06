@@ -75,6 +75,7 @@ packages() {
     run_step install_fnm fnm
     run_step install_bitwarden bw
     run_step install_neovim nvim "deb"
+    run_step install_claude claude
     run_step install_skills ""
     run_step install_gists ""
 }
