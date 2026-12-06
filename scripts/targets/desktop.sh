@@ -27,6 +27,7 @@ packages() {
         fuzzel
         sway
         swaylock
+        grimshot
         wlgreet
     )
 

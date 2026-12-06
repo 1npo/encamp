@@ -37,6 +37,7 @@ bindsym $mod+Shift+q kill
 bindsym $mod+d exec $menu
 # bindsym $mod+Alt+l exec swaylock -f -i wallpaper_1920x1200.svg
 bindsym $mod+Alt+l exec swaylock -c 000000
+bindsym $mod+i exec grimshot copy active
 
 # Drag floating windows by holding down $mod and left mouse button.
 # Resize them with right mouse button + $mod.

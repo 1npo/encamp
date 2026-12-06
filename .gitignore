@@ -28,6 +28,8 @@ configs/user/claude/.claude/*
 # secrets
 token.json
 credentials.json
+**/.gnupg/pubring.kbx
+**/.gnupg/trustdb.gpg
 
 **/__pycache__/**
 
