@@ -24,6 +24,7 @@ setup() {
 if [[ "$3" == "rev-list" ]]; then echo "${MOCK_GIT_AHEAD:-0}"; fi
 if [[ -n "${MOCK_GIT_FAIL}" && "$3" == "${MOCK_GIT_FAIL}" ]]; then exit 1; fi'
     make_mock_cmd "stow" 0
+    make_mock_cmd "hostname" 0 'echo "testhost"'
 }
 
 teardown() {
@@ -138,13 +139,13 @@ teardown() {
 @test "encamp sync push uses default commit message when none supplied" {
     run_push $'\n' 1 1
     [ "$status" -eq 0 ]
-    assert_mock_called "git" "commit -m Update config-user"
+    assert_mock_called "git" "commit -m Update config-user .* \(testhost\)$"
 }
 
 @test "encamp sync push uses custom message when supplied" {
     run_push $'\n' 1 1 "my custom message"
     [ "$status" -eq 0 ]
-    assert_mock_called "git" "commit -m my custom message"
+    assert_mock_called "git" "commit -m my custom message \(testhost\)$"
 }
 
 # --- pull ---

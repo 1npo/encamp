@@ -89,7 +89,7 @@ greetd's configuration is a system config like any other: `configs/system/<hostn
 `encamp sync` synchronizes user configurations across machines with git and stow. It sets `origin` to `github-1npo:1npo/encamp.git` before each command, so it authenticates with the `github-1npo` identity in `~/.ssh/config`. The machine needs that entry and its private key.
 
 - `encamp sync push [message]` does the following:
-  1. If there are uncommitted changes, lists them and asks to commit. On yes, stages all of them and commits with the given message (or a default timestamped message)
+  1. If there are uncommitted changes, lists them and asks to commit. On yes, stages all of them and commits with the given message (or a default timestamped message), followed by the machine's hostname, e.g. `Update config-user 2026-12-16 23:44 (globule)`
   2. If the branch is ahead of its upstream (as of the last fetch), lists the unpushed commits and asks to push them
 
 - `encamp sync pull` does the following:
