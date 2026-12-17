@@ -18,10 +18,10 @@ SKILLS_REPO_URL="https://github.com/1npo/skills.git"
 SKILLS_DIR="${HOME}/.agents/skills"
 CLAUDE_SKILLS_LINK="${HOME}/.claude/skills"
 
-# Assorted single-file scripts, cloned into ~/.local/bin/gists. The scripts themselves live in its
-# gists/ folder, which configs/user/zsh adds to PATH.
-GISTS_REPO_URL="https://github.com/1npo/gists.git"
-GISTS_DIR="${HOME}/.local/bin/gists"
+# Assorted single-file scripts, cloned into ~/.local/bin/scripts. The scripts themselves live in its
+# scripts/ folder, which configs/user/zsh adds to PATH.
+USER_SCRIPTS_REPO_URL="https://github.com/1npo/scripts.git"
+USER_SCRIPTS_DIR="${HOME}/.local/bin/scripts"
 
 # Extra figlet fonts (Nancyj and many more), cloned to the directory the figlet alias in
 # configs/user/zsh points at with -d
