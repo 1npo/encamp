@@ -1,9 +1,7 @@
-# claude: ~/.claude holds credentials, chat history, and other private state.
-# Ignore everything there except the user settings and status line, so new files are ignored by default.
+# claude: ~/.claude is a symlink to this directory on machines set up before it was untracked, so it holds
+# credentials, chat history, and other private state. Nothing in it is tracked.
 # (skills live in the separate skills repo, symlinked from ~/.claude/skills)
-configs/user/claude/.claude/*
-!configs/user/claude/.claude/settings.json
-!configs/user/claude/.claude/statusline-command.sh
+configs/user/claude/
 
 # gnupg: ~/.gnupg is a symlink into this repo, so it also holds keys and keyring state.
 # Ignore everything there except the gpg-agent config, so new files gpg adds are ignored by default.

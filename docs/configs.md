@@ -26,17 +26,13 @@ User configs are dotfiles managed with [GNU Stow](https://www.gnu.org/software/s
 
 Each target's `config_user` function lists which packages to stow for that machine type. Running `encamp apply <target> config-user` calls `stow --restow` on each package idempotently, which updates the symlinks to reflect the current state of the repo.
 
-`~/.claude` is a single symlink to the `claude` package's `.claude/`, so Claude Code stores its credentials, chat history, and other private files inside the repo. `.gitignore` ignores everything there except `settings.json` and `statusline-command.sh`.
+Claude Code's own files (`~/.claude`) are not part of this repo, because Claude Code rewrites its `settings.json` itself (for instance when you change the model with `/model`) and tracking it left every machine with an uncommitted change. `.gitignore` ignores `configs/user/claude/` entirely. On machines set up before this change, `~/.claude` is still a symlink into `configs/user/claude/.claude/`; it works as before, but it isn't tracked or re-stowed.
 
 Skills are not part of this repo. The `base` target's `packages` module clones [1npo/skills](https://github.com/1npo/skills) into `~/.agents/skills` and symlinks `~/.claude/skills` to it. Edit and commit skills in that clone. The installer refuses to replace a real `~/.claude/skills` directory, so move it aside first.
 
 Gists are not part of this repo either. The `base` target's `packages` module clones [1npo/gists](https://github.com/1npo/gists) into `~/.local/bin/gists`, or fast-forwards an existing clone, and the `zsh` package puts its `gists/` folder (`~/.local/bin/gists/gists`) on `PATH`. The `lan-services` target's `nas-backup` timer runs `nas_backup.py` from there, with its config in the `nas-backup` package. That config only names `pass` entries, so it holds no secrets.
 
 Extra figlet fonts are not part of this repo either. The `base` target's `packages` module clones [xero/figlet-fonts](https://github.com/xero/figlet-fonts) into `~/.local/share/figlet`, or fast-forwards an existing clone. The `zsh` package's `figlet` alias passes that directory with `-d`, and `.zlogin` uses its `Nancyj` font for the login banner.
-
-If `~/.claude` already exists as a directory, Stow links the package's files inside it instead. It won't replace an existing regular file: if the machine has its own `~/.claude/settings.json` or `~/.claude/statusline-command.sh`, move it aside before re-stowing the `claude` package.
-
-Stow creates this single symlink only if `~/.claude` doesn't exist yet. On a new machine, run `config-user` before starting Claude Code.
 
 ### Adding or modifying user configurations
 
