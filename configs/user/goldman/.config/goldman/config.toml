@@ -1,3 +1,22 @@
 [plaid]
 environment = "production"
 webhook_url = "https://goldman-relay-532034962511.us-east1.run.app"
+
+[server]
+bind = "0.0.0.0"
+
+[secrets]
+plaid-client-id = "pass:plaid/client_id"
+plaid-secret = "pass:plaid/secret"
+smtp-password = "pass:proton-bridge-smtp"
+typesafe-api-key = "pass:typesafe-api"
+gcp-home-key = "pass:gcp/home-key.json"
+
+#[email]
+#host = "127.0.0.1"
+#port = 1025
+#starttls = true
+#ca_file = "~/.config/goldman/bridge-cert.pem"
+#username = "oswaldisaacs@proton.me"
+#from = "oswaldisaacs@proton.me"
+#to = ["nickpeteromalley@gmail.com"]

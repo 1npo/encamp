@@ -1,0 +1,45 @@
+# backup-gmail config. Strings written as "pass:<entry>" are read from `pass` at runtime.
+
+[gmail]
+user = "nickpeteromalley@gmail.com"
+password = "pass:backup-gmail/app-password" # a Google app password, not your login
+host = "imap.gmail.com"
+include_spam_trash = false
+# Folders to skip, by name as shown by `backup_gmail.py folders`.
+exclude = []
+pass_timeout_seconds = 30
+
+[encryption]
+method = "age" # or "gpg"
+# age: public keys (age1...). gpg: key ids or email addresses in your keyring.
+recipients = ["age1atfxs5pg799n3z2hkp8f5yxaj4q2purrwq9j7ekashh7hera7pdsr7l20x"]
+# age only: a file of public keys, one per line.
+# recipients_file = "~/.config/backup-gmail/recipients.txt"
+# gpg only, instead of recipients: symmetric encryption with a passphrase.
+# passphrase = "pass:backup-gmail/archive-passphrase"
+
+[archive]
+prefix = "gmail"         # files are named gmail-YYYYMMDD-HHMMSS.tar.gz.age
+compress_level = 6
+keep_last = 3            # archives kept per destination (0 = never prune)
+keep_local = true        # keep the encrypted archive in the state folder too
+skip_if_unchanged = true # no new mail since the last upload: don't make another
+
+# One block per destination, uploaded to in this order.
+[[destinations]]
+name = "nas"
+type = "local"
+path = "/mnt/net/apothiki/Backups/gmail" # must already exist (so an unmounted share is caught)
+# require_mount = true                # also require that it is a mount point
+
+#[[destinations]]
+#name = "gdrive"
+#type = "rclone"
+#remote = "gdrive:Backups/gmail"       # any `rclone listremotes` entry plus a path
+# rclone_args = ["--drive-chunk-size", "64M"]
+
+# [[destinations]]
+# name = "box"
+# type = "rsync"
+# target = "user@host:/backups/gmail/"
+# rsync_args = ["-e", "ssh -i ~/.ssh/id_backup"]   # rsync can't prune old archives

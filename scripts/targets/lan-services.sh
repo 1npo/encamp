@@ -23,6 +23,7 @@ packages() {
         nginx
         multitail
         restic
+        age
 
         # protonmail-bridge dependencies
         libxcb-cursor0
@@ -41,7 +42,7 @@ packages() {
 }
 
 config_user() {
-    local CONFIGS=(cannalerts jev-gmail-labeler goldman nas-backup)
+    local CONFIGS=(cannalerts jev-gmail-labeler goldman nas-backup backup-gmail)
     run_step install_user_configs "" "${CONFIGS[@]}"
 }
 
