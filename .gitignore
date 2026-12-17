@@ -31,6 +31,7 @@ configs/user/gnupg/.gnupg/*
 # secrets
 token.json
 credentials.json
+configs/user/gmail-joy/.config/gmail-joy/env
 
 **/__pycache__/**
 
