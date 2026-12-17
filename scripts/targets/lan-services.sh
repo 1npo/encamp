@@ -42,7 +42,7 @@ packages() {
 }
 
 config_user() {
-    local CONFIGS=(cannalerts jev-gmail-labeler goldman nas-backup backup-gmail)
+    local CONFIGS=(cannalerts gmail-joy goldman nas-backup backup-gmail)
     run_step install_user_configs "" "${CONFIGS[@]}"
 }
 
@@ -55,7 +55,7 @@ services() {
         ubooquity.service
         protonmail-bridge.service
         socat-protonmail-bridge.service
-        jev-gmail-labeler.service
+        gmail-joy.service
         cannalerts.service
         cannalerts.timer
         nas-backup.service
