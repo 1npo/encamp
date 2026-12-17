@@ -30,7 +30,7 @@ Claude Code's own files (`~/.claude`) are not part of this repo, because Claude 
 
 Skills are not part of this repo. The `base` target's `packages` module clones [1npo/skills](https://github.com/1npo/skills) into `~/.agents/skills` and symlinks `~/.claude/skills` to it. Edit and commit skills in that clone. The installer refuses to replace a real `~/.claude/skills` directory, so move it aside first.
 
-Gists are not part of this repo either. The `base` target's `packages` module clones [1npo/gists](https://github.com/1npo/gists) into `~/.local/bin/gists`, or fast-forwards an existing clone, and the `zsh` package puts its `gists/` folder (`~/.local/bin/gists/gists`) on `PATH`. The `lan-services` target's `nas-backup` timer runs `nas_backup.py` from there, with its config in the `nas-backup` package. That config only names `pass` entries, so it holds no secrets.
+My standalone scripts are not part of this repo either. The `base` target's `packages` module clones [1npo/scripts](https://github.com/1npo/scripts) into `~/.local/bin/scripts`, or fast-forwards an existing clone, and the `zsh` package puts its `scripts/` folder (`~/.local/bin/scripts/scripts`) on `PATH`. The `lan-services` target's `nas-backup` timer runs `backup_nas.py` from there, with its config in the `nas-backup` package. That config only names `pass` entries, so it holds no secrets.
 
 Extra figlet fonts are not part of this repo either. The `base` target's `packages` module clones [xero/figlet-fonts](https://github.com/xero/figlet-fonts) into `~/.local/share/figlet`, or fast-forwards an existing clone. The `zsh` package's `figlet` alias passes that directory with `-d`, and `.zlogin` uses its `Nancyj` font for the login banner.
 

@@ -1,5 +1,5 @@
 # nas-backup config. Strings written as "pass:<entry>" are read from `pass` at runtime.
-# Used by nas_backup.py from 1npo/gists (installed at ~/.local/bin/gists/gists). Setup and
+# Used by backup_nas.py from 1npo/scripts (installed at ~/.local/bin/scripts/scripts). Setup and
 # restore steps are in the script's docstring. This file holds no secrets: only pass entry names.
 
 [source]
