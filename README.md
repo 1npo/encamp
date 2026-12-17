@@ -140,7 +140,7 @@ encamp sync <command> [message]
 | `pull` | Pull latest changes from the remote and re-stow configurations |
 | `push [message]` | Commit local changes, then push any unpushed commits to the remote |
 
-`push` asks before it commits and again before it pushes. Press Enter to accept (`[Y/n]`); any other answer than `y` or `yes` skips that step, and so does closed input. If you skip the commit, it still offers to push earlier commits. Commit messages end with the machine's hostname, e.g. `updated zsh config (globule)`.
+`push` asks before it commits and again before it pushes. Press Enter to accept (`[Y/n]`); any other answer than `y` or `yes` skips that step, and so does closed input. If you skip the commit, it still offers to push earlier commits. Without a message, it commits as `Update config-user from <hostname> <date>`.
 
 #### Examples
 

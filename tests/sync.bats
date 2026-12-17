@@ -139,13 +139,13 @@ teardown() {
 @test "encamp sync push uses default commit message when none supplied" {
     run_push $'\n' 1 1
     [ "$status" -eq 0 ]
-    assert_mock_called "git" "commit -m Update config-user .* \(testhost\)$"
+    assert_mock_called "git" "commit -m Update config-user from testhost [0-9]"
 }
 
 @test "encamp sync push uses custom message when supplied" {
     run_push $'\n' 1 1 "my custom message"
     [ "$status" -eq 0 ]
-    assert_mock_called "git" "commit -m my custom message \(testhost\)$"
+    assert_mock_called "git" "commit -m my custom message$"
 }
 
 # --- pull ---
