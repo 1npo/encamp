@@ -15,7 +15,8 @@ Usage: encamp sync <command> [message]
 
 Commands:
   push [message]   Commit local changes and push unpushed commits, confirming each
-                   (default message: "Update config-user <date>")
+                   (default message: "Update config-user <date>"). The hostname
+                   is added to the end of the message, e.g. "... (stargate)"
   pull             Pull upstream changes and re-stow config-user for each recorded target
 
 Examples:
@@ -128,7 +129,8 @@ sync_main() {
     fi
 
     case "$command" in
-        push) MESSAGE="${2:-"Update config-user $(date '+%Y-%m-%d %H:%M')"}"; run_step sync_push "" ;;
+        # The hostname shows which machine a commit came from
+        push) MESSAGE="${2:-"Update config-user $(date '+%Y-%m-%d %H:%M')"} ($(hostname -s))"; run_step sync_push "" ;;
         pull) run_step sync_pull "" ;;
     esac
 }
