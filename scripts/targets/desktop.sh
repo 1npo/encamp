@@ -31,10 +31,27 @@ packages() {
         wlgreet
     )
 
+    local PACKAGES_APT_STEAM=(
+        libc6:amd64
+        libc6:i386
+        libegl1:amd64
+        libegl1:i386
+        libgbm1:amd64
+        libgbm1:i386
+        libgl1-mesa-dri:amd64
+        libgl1-mesa-dri:i386
+        libgl1:amd64
+        libgl1:i386
+        steam-libs-amd64:amd64
+    )
+
     run_step install_via_apt "" "${PACKAGES_APT[@]}"
     run_step install_kitty kitty
     run_step install_vscode code
     run_step install_steam steam
+    # Steam's graphics/runtime libraries. This must come after install_steam,
+    # which enables the i386 architecture and provides steam-libs-amd64.
+    run_step install_via_apt "" "${PACKAGES_APT_STEAM[@]}"
     run_step install_obsidian obsidian
     run_step install_claude_desktop claude-desktop
     run_step install_noctalia noctalia
