@@ -43,3 +43,38 @@ function export-api-keys() {
     export SMTP_PASSWORD=`pass proton-bridge-smtp`
 }
 
+function load-ssh-keys() {
+    # Usage: load-ssh-keys [group]
+    #
+    # Adds the keys in ~/.ssh to ssh-agent. With no group, loads every group.
+    # Groups: local, github
+    local -a local_keys=(id_diatom id_globule)
+    local -a github_keys=(id_github_1npo id_github_oswaldisaacs)
+    local -a keys
+
+    if (( $# > 1 )); then
+        print -u2 "usage: load-ssh-keys [local|github]"
+        return 2
+    fi
+
+    case ${1:-all} in
+        all)    keys=($local_keys $github_keys) ;;
+        local)  keys=($local_keys) ;;
+        github) keys=($github_keys) ;;
+        *)
+            print -u2 "load-ssh-keys: unknown group '$1' (expected: local, github)"
+            return 2
+            ;;
+    esac
+
+    local key rc=0
+    for key in $keys; do
+        if [[ ! -f $HOME/.ssh/$key ]]; then
+            print -u2 "load-ssh-keys: $HOME/.ssh/$key not found, skipping"
+            rc=1
+            continue
+        fi
+        ssh-add $HOME/.ssh/$key || rc=1
+    done
+    return $rc
+}
