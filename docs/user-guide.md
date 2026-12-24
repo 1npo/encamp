@@ -194,7 +194,7 @@ ssh-run-all uptime
 ssh-run-all 'df -h / | tail -1'    # quote pipes, redirects and variables
 ```
 
-It runs the command on each machine in turn, over SSH except on the one you're on, and returns non-zero if any fails. The list of machines is the `machines=(...)` line in [`functions.zsh`](../configs/user/zsh/.zsh/config/functions.zsh).
+It runs the command on each machine in turn, over SSH except on the one you're on, and returns non-zero if any fails. Each command gets the `PATH` and environment from [`env.zsh`](../configs/user/zsh/.zsh/config/env.zsh), but not your aliases or functions. The list of machines is the `machines=(...)` line in [`functions.zsh`](../configs/user/zsh/.zsh/config/functions.zsh).
 
 ### Read a setup guide
 
