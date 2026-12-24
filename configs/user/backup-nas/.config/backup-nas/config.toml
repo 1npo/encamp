@@ -1,7 +1,7 @@
 # nas-backup config. Strings written as "pass:<entry>" are read from `pass` at runtime.
 
 [source]
-path = "/mnt/net/apothiki"
+path = "/mnt/net/library"
 # A file that must exist at the top of `path`. Its absence means the share isn't mounted.
 sentinel = ".sentinel"
 # Abort before backing up if the file count dropped by more than this since the last snapshot.

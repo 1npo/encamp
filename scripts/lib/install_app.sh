@@ -58,11 +58,11 @@ install_claude_desktop() {
 }
 
 install_skills() {
-    # Clones the skills repo into SKILLS_DIR and points ~/.claude/skills at it.
+    # Clones the skills repo into SKILLS_DIR (or rebases an existing clone onto upstream) and points ~/.claude/skills at it.
     # Never replaces a real ~/.claude/skills: that would hide or destroy skills already there.
     if [ -d "${SKILLS_DIR}/.git" ]; then
         log "Updating skills in ${SKILLS_DIR}..."
-        git -C "${SKILLS_DIR}" pull --ff-only || return 1
+        git -C "${SKILLS_DIR}" pull --rebase || return 1
     else
         log "Cloning skills into ${SKILLS_DIR}..."
         mkdir -p "$(dirname "${SKILLS_DIR}")"
