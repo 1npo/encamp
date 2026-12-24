@@ -96,13 +96,16 @@ function ssh-run-all() {
     # Give remote commands a terminal, so that sudo can ask for a password
     [[ -t 0 && -t 1 ]] && tty=(-t)
 
+    # A shell started by ssh skips .zshrc, so load env.zsh for PATH (~/.local/bin) and SSH_AUTH_SOCK
+    local script="source ~/.zsh/config/env.zsh"$'\n'"$*"
+
     local machine rc=0
     for machine in $machines; do
         print -r -- "==> $machine"
         if [[ $machine == ${HOST%%.*} ]]; then
-            zsh -c "$*" || { print -u2 "ssh-run-all: failed on $machine (exit $?)"; rc=1 }
+            zsh -c "$script" || { print -u2 "ssh-run-all: failed on $machine (exit $?)"; rc=1 }
         else
-            ssh $tty $machine "$*" || { print -u2 "ssh-run-all: failed on $machine (exit $?)"; rc=1 }
+            ssh $tty $machine "zsh -c ${(qq)script}" || { print -u2 "ssh-run-all: failed on $machine (exit $?)"; rc=1 }
         fi
     done
     return $rc
