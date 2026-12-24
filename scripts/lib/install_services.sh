@@ -30,11 +30,23 @@ install_user_services() {
     systemctl --user daemon-reload
 
     for svc in "${services[@]}"; do
+        # Also true for static units, which have no [Install] section to enable.
+        if systemctl --user is-enabled --quiet "${svc}"; then
+            continue
+        fi
         log "Enabling service '${svc}'..."
         systemctl --user enable "${svc}"
     done
 
     for svc in "${services[@]}"; do
+        if systemctl --user is-active --quiet "${svc}"; then
+            log "'${svc}' is already running"
+            continue
+        fi
+        # Starting a timer's service would run the job now, so only the timer is offered.
+        if [[ "${svc}" == *.service && " ${services[*]} " == *" ${svc%.service}.timer "* ]]; then
+            continue
+        fi
         log "Asking user for permission to start service '${svc}'..."
         if whiptail --title " WARNING | STARTING SYSTEMD SERVICE " --yesno "Start systemd service '${svc}'?" 10 50; then
             log "Starting service '${svc}'..."

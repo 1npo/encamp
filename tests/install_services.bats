@@ -37,6 +37,59 @@ teardown() {
     [[ "$output" =~ "Error: service definition not found" ]]
 }
 
+# A systemctl where only the named units are already enabled or running.
+mock_unit_states() {
+    local enabled="$1" active="$2"
+    make_mock_cmd "systemctl" 0 "
+        case \"\$2\" in
+            is-enabled) [[ ' ${enabled} ' == *\" \${!#} \"* ]] || exit 1 ;;
+            is-active) [[ ' ${active} ' == *\" \${!#} \"* ]] || exit 1 ;;
+        esac"
+    make_mock_cmd "whiptail" 0
+    make_mock_cmd "loginctl" 0 'echo "Linger=yes"'
+    local unit
+    for unit in "${@:3}"; do
+        touch "${TEST_HOME}/.config/systemd/user/${unit}"
+    done
+}
+
+@test "install_user_services enables and offers to start a new service" {
+    mock_unit_states "" "" foo.service
+    run install_user_services foo.service
+    [ "$status" -eq 0 ]
+    grep -q "systemctl: --user enable foo.service" "${MOCK_LOG}"
+    grep -q "whiptail: .*foo.service" "${MOCK_LOG}"
+    grep -q "systemctl: --user start foo.service" "${MOCK_LOG}"
+}
+
+@test "install_user_services leaves an enabled, running service alone" {
+    mock_unit_states "foo.service" "foo.service" foo.service
+    run install_user_services foo.service
+    [ "$status" -eq 0 ]
+    run grep -qE "systemctl: --user (enable|start) foo.service" "${MOCK_LOG}"
+    [ "$status" -eq 1 ]
+    run grep -q "whiptail" "${MOCK_LOG}"
+    [ "$status" -eq 1 ]
+}
+
+@test "install_user_services offers to start an enabled service that is stopped" {
+    mock_unit_states "foo.service" "" foo.service
+    run install_user_services foo.service
+    [ "$status" -eq 0 ]
+    run grep -q "systemctl: --user enable foo.service" "${MOCK_LOG}"
+    [ "$status" -eq 1 ]
+    grep -q "systemctl: --user start foo.service" "${MOCK_LOG}"
+}
+
+@test "install_user_services does not offer to start a service that has a timer" {
+    mock_unit_states "job.service" "" job.service job.timer
+    run install_user_services job.service job.timer
+    [ "$status" -eq 0 ]
+    run grep -q "systemctl: --user start job.service" "${MOCK_LOG}"
+    [ "$status" -eq 1 ]
+    grep -q "systemctl: --user start job.timer" "${MOCK_LOG}"
+}
+
 # --- install_system_services ---
 
 @test "install_system_services returns 0 when no service dir exists" {
