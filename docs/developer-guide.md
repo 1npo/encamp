@@ -37,8 +37,6 @@ bats tests
 bash scripts/main.sh help
 ```
 
-See [Testing](#testing) for tests that fail today.
-
 > [!IMPORTANT]
 > A dev clone's scripts still work on `~/.local/share/encamp` (`SHARE_DIR`): `apply`, `sync` and `status` read configs and Git state from there, not from your checkout. Don't run `apply` to try a change; use the tests.
 
@@ -191,9 +189,7 @@ bats tests/status.bats -f "arguments"   # tests whose name matches
 
 To add a test, put a `@test` block in the file for that script, call `setup_mock_env` in `setup` and `teardown_mock_env` in `teardown`, and fake every command that touches the system. Call a function that may `exit` through `run bash -c "source ...; <function>"`.
 
-`tests/test_helper.bash` provides a temporary `HOME` (`setup_mock_env`), fake commands that log their arguments (`make_mock_cmd`), `sudo` fakes and `assert_mock_called`. Name a file after the command or function it covers.
-
-**Note (2026-12-23):** four tests fail, two in `install_claude.bats` and two in `install_nvidia.bats`. In the first Claude Desktop failure, the no-op `sudo` fake logs `sudo curl` without running the `curl` fake, so the assertion on `curl` can't match. The others haven't been diagnosed.
+`tests/test_helper.bash` provides a temporary `HOME` (`setup_mock_env`), fake commands that log their arguments (`make_mock_cmd`), `sudo` fakes and `assert_mock_called`. Use `make_mock_only_sudo` to check a command run through `sudo`: it runs faked commands and only logs the rest. Name a file after the command or function it covers.
 
 Not covered: real installs, downloads, service startup and the target lists. Check those by applying the target on a machine or VM you can rebuild. There's no coverage tool.
 
