@@ -16,7 +16,7 @@ encamp sets up new Debian machines and keeps their configs in sync: it installs 
 
 ```text
 STATUS
-Version      -> encamp v0.14.0
+Version      -> encamp v0.15.0
 Command      -> /home/user/.local/bin/encamp
 Repository   -> /home/user/.local/share/encamp
 Branch       -> main
