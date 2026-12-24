@@ -129,7 +129,7 @@ To set up the machine, go on to [Set up a new machine](#set-up-a-new-machine).
 What to expect:
 
 - `sudo` asks for your password, and some third-party installers ask questions of their own.
-- Before starting each user service, a dialog asks `Start systemd service '<name>'?`. Answering no leaves it enabled but not started.
+- Before starting a user service or timer that isn't running, a dialog asks `Start systemd service '<name>'?`. Answering no leaves it enabled but not started. A service that has a timer isn't offered, because starting it would run the job right away.
 - `base` builds Neovim from source, which takes a while.
 - The first failing step stops the run. Fix the cause and run the same command again.
 
@@ -227,7 +227,7 @@ encamp apply <target> [module]
 | `packages` | Installs software with apt, cargo, uv or a vendor installer |
 | `config-user` | Links the target's Stow packages into `$HOME` |
 | `config-system` | Copies `_base` and `<hostname>` system configs, [asking before it overwrites](#set-up-a-new-machine). Does nothing if the host has no directory |
-| `services` | Enables the target's user services, asks before starting each, and enables lingering |
+| `services` | Enables the target's user services that aren't enabled, asks before starting those that aren't running, and enables lingering |
 
 `apply` records the target in `~/.local/state/encamp/targets` before it runs the module.
 
