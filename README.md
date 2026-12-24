@@ -34,7 +34,7 @@ encamp apply base
 encamp apply desktop
 ```
 
-`apply` installs software with `sudo`, links dotfiles into your home directory and can overwrite files under `/etc`.
+`apply` installs software with `sudo`, links dotfiles into your home directory with `stow`, and copies system files to `/etc` when applying system configs.
 
 | Command | Does |
 |---|---|
