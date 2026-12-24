@@ -9,7 +9,7 @@ GOOD_FPRS="04B54C3CDCA79751B16BC6B5225629DF75B188BD
 
 setup() {
     setup_mock_env
-    make_noop_sudo
+    make_mock_only_sudo
     make_mock_cmd "dpkg" 0
     make_mock_cmd "apt-get" 0
     make_mock_cmd "dkms" 0

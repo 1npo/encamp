@@ -6,7 +6,7 @@ FINGERPRINT="31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE"
 
 setup() {
     setup_mock_env
-    make_noop_sudo
+    make_mock_only_sudo
     make_mock_cmd "curl" 0
     make_mock_cmd "apt-get" 0
     make_mock_cmd "gpg" 0 "echo 'fpr:::::::::${GPG_FPR:-$FINGERPRINT}:'"

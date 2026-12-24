@@ -74,3 +74,15 @@ assert_mock_not_called() {
         fail "Expected mock '${name}' NOT to be called, but it was. Log:$(printf '\n'; cat "${MOCK_LOG}")"
     fi
 }
+
+# sudo that runs a command only if it is mocked, and only logs anything else, so nothing real runs
+make_mock_only_sudo() {
+    cat > "${MOCK_BIN}/sudo" << 'MOCK_EOF'
+#!/usr/bin/bash
+echo "sudo: $*" >> "${MOCK_LOG}"
+if [[ -x "${MOCK_BIN}/$1" ]]; then
+    "$@"
+fi
+MOCK_EOF
+    chmod +x "${MOCK_BIN}/sudo"
+}
