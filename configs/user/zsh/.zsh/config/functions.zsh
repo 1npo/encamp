@@ -78,3 +78,32 @@ function load-ssh-keys() {
     done
     return $rc
 }
+
+function ssh-run-all() {
+    # Usage: ssh-run-all <command>
+    #
+    # Runs a command on each machine in `machines`, over ssh except on this one.
+    # Quote pipes, redirects and variables so they're evaluated on each machine:
+    #   ssh-run-all 'df -h / | tail -1'
+    local -a machines=(diatom globule)
+    local -a tty
+
+    if (( $# == 0 )); then
+        print -u2 "usage: ssh-run-all <command>"
+        return 2
+    fi
+
+    # Give remote commands a terminal, so that sudo can ask for a password
+    [[ -t 0 && -t 1 ]] && tty=(-t)
+
+    local machine rc=0
+    for machine in $machines; do
+        print -r -- "==> $machine"
+        if [[ $machine == ${HOST%%.*} ]]; then
+            zsh -c "$*" || { print -u2 "ssh-run-all: failed on $machine (exit $?)"; rc=1 }
+        else
+            ssh $tty $machine "$*" || { print -u2 "ssh-run-all: failed on $machine (exit $?)"; rc=1 }
+        fi
+    done
+    return $rc
+}
