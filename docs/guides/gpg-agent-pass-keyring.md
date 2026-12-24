@@ -1,81 +1,28 @@
-# Set up keyring with pass as a backend on a headless Linux server
+# Python keyring with pass
 
-## 1. Install pass
+Python programs that use `keyring` can store their passwords in your `pass` store. Set up the store first with the [secrets guide](secrets.md), which also covers gpg-agent.
 
-```
-sudo apt install pass
-```
+1. Install the backend in the environment of the program that needs it:
 
-## 1. Create a new GPG key (if you don't already have one)
+   ```sh
+   uv pip install --python ~/.venv/bin/python keyring keyring-pass
+   ```
 
-```
-gpg --full-generate-key
-```
+2. Stow the config that selects the backend (part of `base`):
 
-## 1. Initialize a new password store
+   ```sh
+   encamp apply base config-user
+   ```
 
-```
-pass init <your-gpg-key-id>
-```
+   It writes `~/.config/python_keyring/keyringrc.cfg`:
 
-## 1. Install keyring and keyring_pass
+   ```ini
+   [backend]
+   default-keyring = keyring_pass.PasswordStoreBackend
+   ```
 
-```
-pip install keyring keyring-pass
-```
+3. Check which backend is active:
 
-## 1. Find keyring config path
-
-```
-keyring diagnose
-```
-
-## 1. Configure keyring to use keyring_pass
-
-In your keyring config file:
-```
-[backend]
-default-keyring = keyring_pass.PasswordStoreBackend
-```
-
-## 1. Configure gpg-agent
-
-~/.gnupg/gpg-agent.conf:
-```
-default-cache-ttl 86400 # 24 hrs
-maximum-cache-ttl 86400 # 24 hrs
-pinentry-timeout 0
-pinentry-program /usr/bin/pinentry-tty
-```
-
-## 1. Create a systemd user service for starting gpg-agent
-
-~/.config/systemd/user/gpg-agent.service:
-```
-[Unit]
-Description=User GPG Agent
-IgnoreOnIsolate=True
-
-[Service]
-Type=forking
-ExecStart=/usr/bin/gpg-agent --pinentry-program=/usr/bin/pinentry-tty --daemon
-Restart=on-abort
-
-[Install]
-WantedBy=default.target
-```
-
-## 1. Start the service
-
-```
-systemctl --user start gpg-agent
-```
-
-## 1. Do something that asks for your GPG key password
-
-```
-pass generate test
-pass test
-```
-
-Enter password when prompted. GPG Agent will remember your key for 24 hours, regardless of which terminal you use.
+   ```sh
+   ~/.venv/bin/keyring diagnose
+   ```

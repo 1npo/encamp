@@ -1,6 +1,6 @@
 # Setting up Niri with DankMaterialShell on Debian
 
-Niri is a [scrollable tiling Weyland compositor](https://github.com/YaLTeR/niri).
+Niri is a [scrollable tiling Wayland compositor](https://github.com/YaLTeR/niri).
 
 It doesn't have a pre-built package for Debian. To build from source:
 
