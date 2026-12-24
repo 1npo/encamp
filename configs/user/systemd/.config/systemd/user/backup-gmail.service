@@ -1,0 +1,10 @@
+[Unit]
+Description=Encrypted backup of Gmail (backup_gmail.py from 1npo/scripts)
+
+[Service]
+Type=oneshot
+# rclone's config is encrypted, and the shell's environment doesn't reach services.
+Environment="RCLONE_PASSWORD_COMMAND=/usr/bin/pass rclone/config"
+ExecStart=%h/.local/bin/uv run --script %h/.local/bin/scripts/scripts/backup_gmail.py run
+TimeoutStartSec=infinity
+Nice=10

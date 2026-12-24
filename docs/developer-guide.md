@@ -115,7 +115,7 @@ All four must exist, because `all` calls each. `config_user` must be safe to cal
 | `~/.local/state/encamp/targets` | `apply` writes; `sync pull` and `status` read | One target per line |
 | Git remote | `sync`, `status` | SSH alias `github-1npo` |
 | [1npo/skills](https://github.com/1npo/skills) | `install_skills` | Skills are edited there, not here |
-| [1npo/scripts](https://github.com/1npo/scripts) | `install_user_scripts` | On `PATH` through the `zsh` package; the NAS backup runs from it |
+| [1npo/scripts](https://github.com/1npo/scripts) | `install_user_scripts` | On `PATH` through the `zsh` package; the NAS, Gmail and Google Calendar backups run from it |
 | [xero/figlet-fonts](https://github.com/xero/figlet-fonts) | `install_figlet_fonts` | Used by the zsh login banner |
 | `pass` and gpg-agent | `secrets` | See the [secrets guide](guides/secrets.md) |
 
