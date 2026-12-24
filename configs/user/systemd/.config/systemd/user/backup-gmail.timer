@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up Gmail once a day
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

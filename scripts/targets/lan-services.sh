@@ -57,8 +57,12 @@ services() {
         gmail-joy.service
         cannalerts.service
         cannalerts.timer
-        nas-backup.service
-        nas-backup.timer
+        backup-nas.service
+        backup-nas.timer
+        backup-gmail.service
+        backup-gmail.timer
+        backup-gcal.service
+        backup-gcal.timer
     )
     run_step install_user_services "" "${USER_SERVICES[@]}"
     # run_step install_system_services
