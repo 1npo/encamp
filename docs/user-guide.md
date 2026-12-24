@@ -134,7 +134,7 @@ What to expect:
 
 What can go wrong:
 
-- **System configs overwrite files** on the machine without a backup, including `/etc/network/interfaces`, `/etc/hosts`, `/etc/resolv.conf` and `/etc/ssh/sshd_config`. The supplied `sshd_config` turns password logins off, so [add your SSH key](guides/ssh-keys.md) before you rely on SSH.
+- **System configs overwrite files** on the machine without a backup. encamp lists the files that differ and asks `Overwrite them? [y/N]`. Answering anything but `y` or `yes` copies no system configs, and the run goes on. The files include `/etc/network/interfaces`, `/etc/hosts`, `/etc/resolv.conf` and `/etc/ssh/sshd_config`. The supplied `sshd_config` turns password logins off, so [add your SSH key](guides/ssh-keys.md) before you rely on SSH.
 - **Stow doesn't replace existing files** such as a default `~/.zshrc`. Move them aside first. See [Troubleshooting](#troubleshooting).
 
 ### Re-run one module
@@ -214,7 +214,7 @@ encamp apply <target> [module]
 | `all` (default) | The four modules below, in this order |
 | `packages` | Installs software with apt, cargo, uv or a vendor installer |
 | `config-user` | Links the target's Stow packages into `$HOME` |
-| `config-system` | Copies `_base` and then `<hostname>` system configs. Does nothing if the host has no directory |
+| `config-system` | Copies `_base` and `<hostname>` system configs, [asking before it overwrites](#set-up-a-new-machine). Does nothing if the host has no directory |
 | `services` | Enables the target's user services, asks before starting each, and enables lingering |
 
 `apply` records the target in `~/.local/state/encamp/targets` before it runs the module.
@@ -350,6 +350,6 @@ encamp writes no log file; read the terminal output. For services, use `journalc
 - Only Debian is supported. The NVIDIA step expects Debian trixie.
 - Several installers download `amd64` or `x86_64` builds, whatever `ARCH` says.
 - `sync pull` updates user configs only.
-- System configs are copied one way. Changes made on the machine are lost at the next `config-system` unless you copy them into the repository.
+- System configs are copied one way. Changes made on the machine are overwritten if you accept the next `config-system` prompt, unless you copy them into the repository first.
 - Some units and the zsh config hard-code `/home/nick` or user ID 1000.
 - The Proton Mail Bridge download scrapes a web page and can break when the page changes.

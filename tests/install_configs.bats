@@ -88,3 +88,58 @@ teardown() {
     [ "$status" -eq 0 ]
     assert_mock_called "sudo" "cp"
 }
+
+# A host config that would change one existing file (hosts) and add one new file (new.conf)
+setup_overwrite() {
+    make_pass_through_sudo
+    SYSTEM_ROOT="${TEST_TMPDIR}/root"
+    mkdir -p "${SYSTEM_ROOT}/etc" "${SHARE_DIR}/configs/system/_base/etc" "${SHARE_DIR}/configs/system/testhost/etc"
+    echo "machine" > "${SYSTEM_ROOT}/etc/hosts"
+    echo "repo" > "${SHARE_DIR}/configs/system/_base/etc/hosts"
+    echo "new" > "${SHARE_DIR}/configs/system/testhost/etc/new.conf"
+}
+
+@test "install_system_configs lists the files it would overwrite and copies on yes" {
+    setup_overwrite
+    run install_system_configs <<< "y"
+    [ "$status" -eq 0 ]
+    [[ "$output" =~ "will be overwritten" ]]
+    [[ "$output" =~ "${SYSTEM_ROOT}/etc/hosts" ]]
+    [[ ! "$output" =~ "new.conf" ]]
+    [ "$(cat "${SYSTEM_ROOT}/etc/hosts")" = "repo" ]
+    [ -f "${SYSTEM_ROOT}/etc/new.conf" ]
+}
+
+@test "install_system_configs copies nothing when the user just presses Enter" {
+    setup_overwrite
+    run install_system_configs <<< ""
+    [ "$status" -eq 0 ]
+    [[ "$output" =~ "Skipping system configs" ]]
+    [ "$(cat "${SYSTEM_ROOT}/etc/hosts")" = "machine" ]
+    [ ! -e "${SYSTEM_ROOT}/etc/new.conf" ]
+}
+
+@test "install_system_configs copies nothing without input" {
+    setup_overwrite
+    run install_system_configs < /dev/null
+    [ "$status" -eq 0 ]
+    [ "$(cat "${SYSTEM_ROOT}/etc/hosts")" = "machine" ]
+}
+
+@test "install_system_configs does not ask when existing files are identical" {
+    setup_overwrite
+    echo "repo" > "${SYSTEM_ROOT}/etc/hosts"
+    run install_system_configs < /dev/null
+    [ "$status" -eq 0 ]
+    [[ ! "$output" =~ "overwritten" ]]
+    [ -f "${SYSTEM_ROOT}/etc/new.conf" ]
+}
+
+@test "install_system_configs compares the host file, not the _base file it replaces" {
+    setup_overwrite
+    echo "machine" > "${SHARE_DIR}/configs/system/testhost/etc/hosts"
+    run install_system_configs < /dev/null
+    [ "$status" -eq 0 ]
+    [[ ! "$output" =~ "overwritten" ]]
+    [ "$(cat "${SYSTEM_ROOT}/etc/hosts")" = "machine" ]
+}

@@ -32,16 +32,36 @@ install_system_configs() {
         return 0
     fi
 
-    _copy_dir() {
-        local src_dir="$1"
-        [ -d "${src_dir}" ] || return 0
-        find "${src_dir}" -type f | while IFS= read -r src; do
-            local dest="/${src#${src_dir}/}"
-            sudo mkdir -p "$(dirname "${dest}")"
-            sudo cp "${src}" "${dest}"
-        done
-    }
+    # Map each destination to its source. Host files replace _base files with the same path.
+    local -A sources=()
+    local layer src
+    for layer in "${configs_dir}/_base" "${configs_dir}/${host}"; do
+        [ -d "${layer}" ] || continue
+        while IFS= read -r src; do
+            sources["${SYSTEM_ROOT:-}/${src#${layer}/}"]="${src}"
+        done < <(find "${layer}" -type f)
+    done
 
-    _copy_dir "${configs_dir}/_base"
-    _copy_dir "${configs_dir}/${host}"
+    # Ask before replacing any file on this machine that differs from the repo's copy
+    local dest reply=""
+    local changed=()
+    for dest in "${!sources[@]}"; do
+        if sudo test -e "${dest}" && ! sudo cmp -s "${sources[$dest]}" "${dest}"; then
+            changed+=("${dest}")
+        fi
+    done
+    if [ ${#changed[@]} -gt 0 ]; then
+        log "Warning: these files differ from the repository and will be overwritten:"
+        printf '  %s\n' "${changed[@]}" | sort
+        read -r -p "===> Overwrite them? [y/N] " reply || echo
+        if [[ ! "${reply}" =~ ^[Yy]([Ee][Ss])?$ ]]; then
+            log "Skipping system configs: nothing was copied"
+            return 0
+        fi
+    fi
+
+    for dest in "${!sources[@]}"; do
+        sudo mkdir -p "$(dirname "${dest}")"
+        sudo cp "${sources[$dest]}" "${dest}"
+    done
 }
