@@ -8,10 +8,10 @@ auto lo
 iface lo inet loopback
 
 # The primary network interface
-auto eno1
-allow-hotplug eno1
-iface eno1 inet6 auto
-iface eno1 inet static
-address 192.168.1.7/24
+auto wlp0s20f3
+allow-hotplug wlp0s20f3
+iface wlp0s20f3 inet6 auto
+iface wlp0s20f3 inet static
+address 192.168.1.9/24
 gateway 192.168.1.1
 
