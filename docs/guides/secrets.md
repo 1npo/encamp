@@ -52,7 +52,7 @@ encamp secrets status
 ```
 
 ```text
-===> Starting encamp v0.13.1
+===> Starting encamp v0.14.0
 ===> GnuPG key: 74249E7EE2F75B0A5E0217A824CF68B8E2732D1E
 ===> Unlocked: yes (gpg-agent keeps it up to 400 days)
 ===> pass store: /home/user/.password-store (11 entries)
