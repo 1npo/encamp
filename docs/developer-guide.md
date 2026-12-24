@@ -117,7 +117,6 @@ All four must exist, because `all` calls each. `config_user` must be safe to cal
 | [1npo/skills](https://github.com/1npo/skills) | `install_skills` | Skills are edited there, not here |
 | [1npo/scripts](https://github.com/1npo/scripts) | `install_user_scripts` | On `PATH` through the `zsh` package; the NAS backup runs from it |
 | [xero/figlet-fonts](https://github.com/xero/figlet-fonts) | `install_figlet_fonts` | Used by the zsh login banner |
-| 1npo/goldman (private) | `install_goldman` | Installed as a uv tool |
 | `pass` and gpg-agent | `secrets` | See the [secrets guide](guides/secrets.md) |
 
 ### Design decisions
@@ -225,7 +224,7 @@ The version is in `VERSION`, in `MAJOR.MINOR.PATCH` form. A release is a `chore/
 - **`apply` records the target first.** A failed or partial run still adds it to the `targets` file. Delete the line to undo.
 - **Stow can link a whole directory.** New files a program writes there, including keys, land in the repository. `.gitignore` covers the known ones.
 - **`run_step` with no check command** (`run_step install_system_configs`) passes the function its own name as an argument. It works because those functions ignore arguments.
-- **`ubooquity`, `gcloud` and `goldman` run every time**, since they have no check command.
+- **`ubooquity` and `gcloud` run every time**, since they have no check command.
 - **Empty `USER_SERVICES`** returns early, so `desktop` doesn't enable lingering by itself.
 
 ## LLM prompts

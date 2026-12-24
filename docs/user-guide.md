@@ -285,7 +285,7 @@ Each script in [`scripts/targets/`](../scripts/targets/) is the full list of wha
 | `base` | Command-line tools, Rust, uv, Python libraries, Node (fnm), Bitwarden CLI, Neovim, Claude Code, skills, scripts, figlet fonts | Git, zsh, Neovim, tmux, SSH, GnuPG and other shell tools | `ssh-agent` |
 | `desktop` | Sway and wlgreet, kitty, VS Code, Steam, Obsidian, Claude Desktop, Noctalia, NVIDIA drivers, greetd | DankMaterialShell, fuzzel, kitty, niri, irssi, Sway, Noctalia | None |
 | `headless-workstation` | irssi, rtorrent, .NET runtime and SDK | irssi | `cmg-util` and its timer |
-| `lan-services` | PostgreSQL, nginx, restic, pypiserver, Proton Mail Bridge, Ubooquity, Google Cloud CLI, goldman | cannalerts, gmail-joy, goldman, NAS and Gmail backups | Ubooquity, Proton Mail Bridge and its forwarder, gmail-joy, cannalerts, NAS backup |
+| `lan-services` | PostgreSQL, nginx, restic, pypiserver, Proton Mail Bridge, Ubooquity, Google Cloud CLI | cannalerts, gmail-joy, goldman, NAS and Gmail backups | Ubooquity, Proton Mail Bridge and its forwarder, gmail-joy, cannalerts, NAS backup |
 
 Some services need things encamp doesn't set up:
 
@@ -297,8 +297,6 @@ Some services need things encamp doesn't set up:
 | `protonmail-bridge` | A signed-in Proton account |
 | `socat-protonmail-bridge` | The host address `192.168.1.5` |
 | `nas-backup` | The `pass` entries named in `~/.config/nas-backup/config.toml`, and an SSH key loaded in the agent |
-
-The `goldman` install clones over SSH from `git@github.com`, so it needs a GitHub key with access.
 
 ## Configuration
 
