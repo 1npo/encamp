@@ -285,7 +285,7 @@ Each script in [`scripts/targets/`](../scripts/targets/) is the full list of wha
 | `base` | Command-line tools, Rust, uv, Python libraries, Node (fnm), Bitwarden CLI, Neovim, Claude Code, skills, scripts, figlet fonts | Git, zsh, Neovim, tmux, SSH, GnuPG and other shell tools | `ssh-agent` |
 | `desktop` | Sway and wlgreet, kitty, VS Code, Steam, Obsidian, Claude Desktop, Noctalia, NVIDIA drivers, greetd | DankMaterialShell, fuzzel, kitty, niri, irssi, Sway, Noctalia | None |
 | `headless-workstation` | irssi, rtorrent, .NET runtime and SDK | irssi | `cmg-util` and its timer |
-| `lan-services` | PostgreSQL, nginx, restic, pypiserver, Proton Mail Bridge, Ubooquity, Google Cloud CLI | cannalerts, gmail-joy, goldman, NAS and Gmail backups | Ubooquity, Proton Mail Bridge and its forwarder, gmail-joy, cannalerts, and the NAS, Gmail and Google Calendar backups |
+| `lan-services` | PostgreSQL, nginx, restic, pypiserver, Proton Mail Bridge, Ubooquity, Google Cloud CLI | cannalerts, gmail-joy, goldman, and the NAS, Gmail and Google Calendar backups | Ubooquity, Proton Mail Bridge and its forwarder, gmail-joy, cannalerts, and the NAS, Gmail and Google Calendar backups |
 
 Some services need things encamp doesn't set up:
 
