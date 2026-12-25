@@ -1,0 +1,50 @@
+# backup-gcal config. Strings written as "pass:<entry>" are read from `pass` at runtime.
+
+[gcal]
+# The JSON file downloaded for an OAuth client of type "Desktop app":
+# a "pass:<entry>" holding the whole file, or the file's path.
+credentials = "pass:gcp/backup-scripts.json"
+refresh_token = "pass:backup-gcal/refresh-token" # `backup_gcal.py auth` writes this entry
+# Calendars to skip, by name or id as shown by `backup_gcal.py calendars`.
+exclude = []
+pass_timeout_seconds = 30
+
+[encryption]
+method = "gpg" # or "gpg"
+# age: public keys (age1...). gpg: key ids or email addresses in your keyring.
+recipients = ["B16123608F66F21B43A7AFA4CB96C9DE77C75959"]
+# age only: a file of public keys, one per line.
+# recipients_file = "~/.config/backup-gcal/recipients.txt"
+# gpg only, instead of recipients: symmetric encryption with a passphrase.
+# passphrase = "pass:backup-gcal/archive-passphrase"
+
+[archive]
+prefix = "gcal"          # files are named gcal-YYYYMMDD-HHMMSS.tar.gz.age
+compress_level = 6
+keep_last = 30           # archives kept per destination (0 = never prune)
+keep_local = false       # keep the encrypted archive in the state folder too
+skip_if_unchanged = true # nothing changed since the last upload: don't make another
+
+# One block per destination, uploaded to in this order.
+[[destinations]]
+name = "nas"
+type = "local"
+path = "/mnt/net/library/backups/gcal" # must already exist (so an unmounted share is caught)
+# require_mount = true                # also require that it is a mount point
+
+[[destinations]]
+name = "gdrive"
+type = "rclone"
+remote = "gdrive:backups/gcal" # any `rclone listremotes` entry plus a path
+# rclone_args = ["--drive-chunk-size", "64M"]
+
+[[destinations]]
+name = "dropbox"
+type = "rclone"
+remote = "dropbox:backups/gcal"
+
+# [[destinations]]
+# name = "box"
+# type = "rsync"
+# target = "user@host:/backups/gcal/"
+# rsync_args = ["-e", "ssh -i ~/.ssh/id_backup"]   # rsync can't prune old archives
