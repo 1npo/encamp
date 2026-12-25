@@ -41,7 +41,7 @@ packages() {
 }
 
 config_user() {
-    local CONFIGS=(cannalerts gmail-joy goldman nas-backup backup-nas backup-gmail)
+    local CONFIGS=(cannalerts gmail-joy goldman nas-backup backup-nas backup-gmail backup-gcal)
     run_step install_user_configs "" "${CONFIGS[@]}"
 }
 
