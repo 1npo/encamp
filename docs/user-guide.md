@@ -185,6 +185,12 @@ encamp status
 
 See the [example output](../README.md#example-output).
 
+To see which files are uncommitted:
+
+```sh
+encamp status changes
+```
+
 ### Run a command on every machine
 
 The zsh config that `base` stows has an `ssh-run-all` function:
@@ -209,7 +215,7 @@ encamp guides secrets      # read one guide
 |---|---|
 | `encamp apply <target> [module]` | Set up this machine |
 | `encamp sync <push\|pull> [message]` | Sync the repository with its remote |
-| `encamp status` | Show the version, applied targets and repository state |
+| `encamp status [changes]` | Show the version, applied targets and repository state, or list uncommitted changes |
 | `encamp guides [list\|<name>]` | Browse or read the guides |
 | `encamp secrets <command>` | Manage secrets |
 | `encamp help`, `-h`, `--help` | Show usage |
@@ -242,7 +248,11 @@ Only `y`, `yes` or Enter accept a question. Closed input declines it.
 
 ### encamp status
 
-Takes no arguments.
+```text
+encamp status [changes]
+```
+
+Without an argument, it prints:
 
 | Line | Shows |
 |---|---|
@@ -255,6 +265,15 @@ Takes no arguments.
 | `Targets` | The targets applied on this machine |
 
 `status` runs `git fetch`, which changes no branch or file. It never prompts, and gives up after about 10 seconds. If the fetch fails, the counts are marked `(fetch failed, may be out of date)`.
+
+`encamp status changes` lists the uncommitted changes in `~/.local/share/encamp`, in the [short format of `git status`](https://git-scm.com/docs/git-status#_short_format). It doesn't fetch. For example:
+
+```text
+ M configs/user/zsh/.zshrc
+?? configs/user/foo/
+```
+
+With nothing to list, it prints `===> Nothing to commit, working tree clean`.
 
 ### encamp guides
 
