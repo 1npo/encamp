@@ -34,7 +34,7 @@ Usage: encamp <command> [args]
 Commands:
   apply <target> [module]      Set up this machine (module defaults to 'all')
   sync <push|pull> [message]   Sync the encamp repo with its git remote
-  status                       Show the version, applied targets and repo state
+  status [changes]             Show the version, applied targets and repo state, or list uncommitted changes
   guides [list|<name>]         Browse or read the guides
   secrets <command>            Manage secrets (run: encamp secrets help)
   help                         Show this message

@@ -134,4 +134,50 @@ esac"
 @test "status rejects arguments" {
     run_main status extra
     [ "$status" -eq 1 ]
+    [[ "$output" =~ "invalid command 'extra'" ]]
+}
+
+# A real repository where the installed clone would be
+make_share_repo() {
+    REPO="${TEST_HOME}/.local/share/encamp"
+    git init -q "${REPO}"
+    echo one > "${REPO}/tracked.txt"
+    git -C "${REPO}" add tracked.txt
+    git -C "${REPO}" -c user.name=t -c user.email=t@example.com commit -qm init
+}
+
+@test "status changes lists modified and untracked files" {
+    make_share_repo
+    echo two >> "${REPO}/tracked.txt"
+    touch "${REPO}/new.txt"
+    run_main status changes
+    [ "$status" -eq 0 ]
+    [ "$output" = " M tracked.txt"$'\n'"?? new.txt" ]
+}
+
+@test "status changes says when the tree is clean" {
+    make_share_repo
+    run_main status changes
+    [ "$status" -eq 0 ]
+    [ "$output" = "===> Nothing to commit, working tree clean" ]
+}
+
+@test "status changes fails outside a git checkout" {
+    run_main status changes
+    [ "$status" -eq 1 ]
+    [[ "$output" =~ "not a git checkout" ]]
+}
+
+@test "status changes fails when git status fails" {
+    mkdir -p "${TEST_HOME}/.local/share/encamp/.git"
+    make_mock_cmd "git" 128
+    run_main status changes
+    [ "$status" -eq 1 ]
+    [[ "$output" =~ "git status failed" ]]
+}
+
+@test "status changes takes no arguments" {
+    run_main status changes extra
+    [ "$status" -eq 1 ]
+    [[ "$output" =~ "takes no arguments" ]]
 }

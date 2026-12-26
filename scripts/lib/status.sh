@@ -6,10 +6,13 @@
 #
 
 status_usage() {
-    echo "Usage: encamp status"
+    echo "Usage: encamp status [changes]"
     echo
     echo "Show the version, applied targets, and repository state on this machine."
     echo "It fetches from the git remote first. If that fails, it reports the state as of the last fetch."
+    echo
+    echo "Commands:"
+    echo "  changes   List the uncommitted changes in the repository, without fetching"
 }
 
 # Update the remote-tracking branches. This must never prompt or hang, because status has to work without a network.
@@ -18,11 +21,37 @@ status_fetch() {
         timeout -k 2 10 git -C "$1" fetch --quiet &>/dev/null </dev/null
 }
 
+# List the entries that 'encamp status' counts, in git's short format
+status_changes() {
+    local repo="${SHARE_DIR}" changes
+    if [[ ! -d "${repo}/.git" ]] || ! command -v git &>/dev/null; then
+        log "Error: ${repo} is not a git checkout, or git is not installed"
+        return 1
+    fi
+    if ! changes=$(git -C "${repo}" status --short); then
+        log "Error: git status failed in ${repo}"
+        return 1
+    fi
+    if [[ -n "${changes}" ]]; then
+        echo "${changes}"
+    else
+        log "Nothing to commit, working tree clean"
+    fi
+}
+
 status_main() {
     case "${1:-}" in
         "") ;;
+        changes)
+            if (( $# == 1 )); then
+                status_changes
+                return
+            fi
+            log "Error: 'encamp status changes' takes no arguments. Run 'encamp status help'."
+            return 1
+            ;;
         -h|--help|help) status_usage; return 0 ;;
-        *) log "Error: 'encamp status' takes no arguments. Run 'encamp status help'."; return 1 ;;
+        *) log "Error: invalid command '${1}'. Must be: changes. Run 'encamp status help'."; return 1 ;;
     esac
 
     local repo="${SHARE_DIR}" targets branch counts behind ahead dirty changes fetched note
