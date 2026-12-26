@@ -21,16 +21,16 @@ type = "local"
 path = "/mnt/net/library/backups/gmail" # must already exist (so an unmounted share is caught)
 # require_mount = true                # also require that it is a mount point
 
-[[destinations]]
-name = "gdrive"
-type = "rclone"
-remote = "gdrive:backups/gmail" # any `rclone listremotes` entry plus a path
+#[[destinations]]
+# name = "gdrive"
+# type = "rclone"
+# remote = "gdrive:backups/gmail" # any `rclone listremotes` entry plus a path
 # rclone_args = ["--drive-chunk-size", "64M"]
 
-[[destinations]]
-name = "dropbox"
-type = "rclone"
-remote = "dropbox:backups/gmail"
+#[[destinations]]
+# name = "dropbox"
+# type = "rclone"
+# remote = "dropbox:backups/gmail"
 
 # [[destinations]]
 # name = "box"
