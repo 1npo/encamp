@@ -31,6 +31,7 @@ font Iosevka Nerd Font Mono 14
 # output * bg /home/nick/ice_cave_1920x1200.png fill
 
 output eDP-1 scale 1
+output "Dell Inc. AW3423DWF 9R0H2S3" mode 3440x1440@164.900Hz
 
 bindsym $mod+Return exec $term
 bindsym $mod+Shift+q kill
