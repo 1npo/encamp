@@ -26,22 +26,12 @@ Examples:
 USAGE
 }
 
-# Ask a yes/no question. Enter means yes. No input at all (closed stdin) means no.
-sync_confirm() {
-    local reply
-    if ! read -r -p "===> $1 [Y/n] " reply; then
-        echo
-        return 1
-    fi
-    [[ "${reply}" =~ ^([Yy]([Ee][Ss])?)?$ ]]
-}
-
 sync_push() {
     # Git output is left unsuppressed on purpose, as in sync_pull
     local repo="${SHARE_DIR}" ahead behind pulled=""
     if [ -n "$(git -C "${repo}" status --porcelain)" ]; then
         git -C "${repo}" status --short
-        if sync_confirm "Commit all of these changes as '${MESSAGE}'?"; then
+        if confirm "Commit all of these changes as '${MESSAGE}'?"; then
             git -C "${repo}" add -A || { log "Error: git add failed"; return 1; }
             git -C "${repo}" commit -m "${MESSAGE}" || { log "Error: git commit failed"; return 1; }
         else
@@ -60,7 +50,7 @@ sync_push() {
         return 0
     fi
     git -C "${repo}" --no-pager log --oneline '@{upstream}..HEAD'
-    if ! sync_confirm "Push ${ahead} commit(s)?"; then
+    if ! confirm "Push ${ahead} commit(s)?"; then
         log "Skipping push"
         return 0
     fi

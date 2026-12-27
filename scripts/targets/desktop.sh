@@ -25,7 +25,6 @@ packages() {
         feh
         dmenu
         fuzzel
-        sway
         swaylock
         grimshot
         wlgreet
@@ -46,6 +45,8 @@ packages() {
     )
 
     run_step install_via_apt "" "${PACKAGES_APT[@]}"
+    # After the apt packages: wlgreet pulls in Debian's older sway, which this replaces
+    run_step install_sway ""
     run_step install_kitty kitty
     run_step install_vscode code
     run_step install_steam steam

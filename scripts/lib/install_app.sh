@@ -134,13 +134,22 @@ install_bitwarden() (
 )
 
 install_neovim() (
-    cd "$CACHE_DIR"
-    git clone https://github.com/neovim/neovim
-    cd neovim
-    make CMAKE_BUILD_TYPE=RelWithDebInfo
+    # Builds the latest release. Reuses the clone from an earlier build.
+    version=$(github_latest neovim/neovim) || { log "Error: could not find the latest Neovim release"; return 1; }
+    cd "$CACHE_DIR" || return 1
+    if [[ -d neovim/.git ]]; then
+        cd neovim || return 1
+        make distclean || return 1
+    else
+        git clone --depth 1 --branch "v${version}" https://github.com/neovim/neovim || return 1
+        cd neovim || return 1
+    fi
+    git fetch --depth 1 --force origin "refs/tags/v${version}:refs/tags/v${version}" || return 1
+    git -c advice.detachedHead=false checkout "v${version}" || return 1
+    make CMAKE_BUILD_TYPE=RelWithDebInfo || return 1
     if [[ -n "$1" ]]; then
-        cd build
-        cpack -G DEB
+        cd build || return 1
+        cpack -G DEB || return 1
         sudo dpkg -i "nvim-linux-${ARCH}.deb"
     else
         sudo make install
@@ -200,6 +209,8 @@ install_ubooquity() (
     curl -fsSL -O $zip_url
     unzip $zip_file
     mv Ubooquity.jar "$BIN_DIR"
+    # The jar doesn't say which version it is, so record it for outdated_ubooquity
+    basename "$zip_file" .zip | sed 's/^Ubooquity-//' > "${STATE_DIR}/ubooquity-version"
     # Ensure we can write files to a real directory that won't be tracked in VC
     mkdir -p ~/.config/ubooquity
 )
@@ -247,20 +258,35 @@ install_greetd() {
     sudo -u _greetd ls -l "$unit_dir"
 }
 
+has_nvidia_gpu() {
+    # 0x10de is NVIDIA's PCI vendor ID, and class 0x03 is a display controller
+    local device
+    for device in "${PCI_DEVICES_DIR:-/sys/bus/pci/devices}"/*; do
+        [[ "$(cat "${device}/vendor" 2>/dev/null)" == "0x10de" && "$(cat "${device}/class" 2>/dev/null)" == 0x03* ]] && return 0
+    done
+    return 1
+}
+
+NVIDIA_REPO_URL="https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64"
+
 install_nvidia_drivers() {
-    # Installs Debian's packaged proprietary NVIDIA driver (DKMS) in place of nouveau, which crashes Sway
-    # on this hardware. See docs/guides/nvidia-drivers.md. A reboot is needed before the driver loads.
-    #
-    # Trust comes from Debian's archive keys, which apt checks on every 'apt update'. Before relying on them,
-    # confirm the installed keyring matches the fingerprints Debian publishes at
-    # https://ftp-master.debian.org/keys.html
+    # Installs NVIDIA's driver with the open kernel modules (DKMS) from NVIDIA's apt repo. Debian only packages 550,
+    # which has no explicit sync, so windows flicker under Sway. Also replaces nouveau, which crashes Sway on this
+    # hardware. See docs/guides/nvidia-drivers.md. A reboot is needed before the driver loads.
+    if ! has_nvidia_gpu; then
+        log "No NVIDIA GPU found, skipping the driver"
+        return 0
+    fi
+
+    # Before relying on Debian's archive keys, confirm the installed keyring matches the fingerprints Debian publishes
+    # at https://ftp-master.debian.org/keys.html
     local keyring_dir="/usr/share/keyrings"
     local -A key_fingerprints=(
         [debian-archive-trixie-automatic.pgp]="04B54C3CDCA79751B16BC6B5225629DF75B188BD"
         [debian-archive-trixie-security-automatic.pgp]="5E04A1E3223A19A20706E20F9904613D4CCE68C6"
         [debian-archive-trixie-stable.pgp]="41587F7DB8C774BCCF131416762F67A0B2C39DE4"
     )
-    local key fpr
+    local key
 
     dpkg -V debian-archive-keyring || { log "Error: debian-archive-keyring has been modified"; return 1; }
     for key in "${!key_fingerprints[@]}"; do
@@ -271,7 +297,7 @@ install_nvidia_drivers() {
         fi
     done
 
-    # Enable contrib and non-free, which is where nvidia-driver lives (non-free-firmware does not include it)
+    # Enable contrib and non-free, which hold Debian's own driver, for rolling back to it
     local list_file
     for list_file in /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources; do
         [[ -f "$list_file" ]] || continue
@@ -283,13 +309,356 @@ install_nvidia_drivers() {
         fi
     done
 
+    add_nvidia_apt_repo || return 1
+
     # A failed signature check makes apt update exit nonzero (NO_PUBKEY, EXPKEYSIG, not signed)
     sudo apt-get update || { log "Error: apt update failed. Do not continue if it reported a signature problem"; return 1; }
-    install_via_apt linux-headers-amd64 nvidia-driver firmware-misc-nonfree || return 1
+    # NVIDIA's own package, which holds the driver on one branch
+    install_via_apt "nvidia-driver-pinning-${NVIDIA_DRIVER_BRANCH}" || return 1
+
+    local packages=(linux-headers-amd64 nvidia-open firmware-misc-nonfree)
+    # The 32-bit libraries, for Steam
+    dpkg --print-foreign-architectures | grep -qx i386 && packages+=(nvidia-driver-libs:i386)
+
+    # Download everything first, so losing the network can't interrupt the swap. apt then removes Debian's driver and
+    # installs NVIDIA's in one transaction.
+    sudo apt-get -q -y install --download-only "${packages[@]}" || return 1
+    install_via_apt "${packages[@]}" || return 1
+
+    repair_nvidia_modprobe_config || return 1
+    check_nvidia_module || return 1
 
     # nvidia-drm modesetting is a system config (configs/system/<host>/etc/modprobe.d), applied by config-system.
-    # Debian's package already blacklists nouveau and rebuilds the initramfs for it.
-    dkms status
     log "NVIDIA driver installed. Run the config-system module too, then reboot and run 'nvidia-smi' to verify."
+    log "Until you reboot, newly started programs may fail to use the GPU."
     log "Sway needs --unsupported-gpu with this driver: see 'encamp guides nvidia-drivers'."
 }
+
+add_nvidia_apt_repo() {
+    # NVIDIA only ships the repo's key inside a package. Take the key out, and trust it only if it is exactly the
+    # expected one, instead of installing an unverified package.
+    local fingerprint="02182E60104FCDC26EAE1B8597A5D4CB8793F200"
+    local keyring="/usr/share/keyrings/nvidia-archive-keyring.gpg"
+    local tmp found
+    tmp=$(mktemp -d) || return 1
+
+    if ! curl -fsSL -o "${tmp}/keyring.deb" "${NVIDIA_REPO_URL}/cuda-keyring_1.1-1_all.deb" ||
+        ! dpkg-deb --fsys-tarfile "${tmp}/keyring.deb" |
+            tar -xO ./usr/share/keyrings/cuda-archive-keyring.gpg > "${tmp}/key.gpg"; then
+        log "Error: could not download NVIDIA's signing key"
+        rm -rf "$tmp"
+        return 1
+    fi
+    found=$(gpg --show-keys --with-colons "${tmp}/key.gpg" | awk -F: '$1 == "fpr" {print $10}')
+    if [[ "$found" != "$fingerprint" ]]; then
+        log "Error: NVIDIA's signing key has the fingerprint '${found}', not the expected ${fingerprint}"
+        rm -rf "$tmp"
+        return 1
+    fi
+    sudo install -m 644 "${tmp}/key.gpg" "$keyring" || { rm -rf "$tmp"; return 1; }
+    rm -rf "$tmp"
+
+    echo "deb [arch=amd64,i386 signed-by=${keyring}] ${NVIDIA_REPO_URL}/ /" |
+        sudo tee /etc/apt/sources.list.d/nvidia.list >/dev/null || return 1
+    # The repo also carries CUDA and a newer dkms. Let it supply only what the driver needs: priority 100 never
+    # upgrades a Debian package, and the pinning package raises the driver itself to 1000. ":any" includes i386.
+    sudo tee /etc/apt/preferences.d/encamp-nvidia >/dev/null <<'PREFS'
+Package: *
+Pin: origin developer.download.nvidia.com
+Pin-Priority: 100
+
+Package: src:nvidia-egl-gbm:any src:egl-wayland:any src:egl-wayland2:any src:egl-x11:any
+Pin: origin developer.download.nvidia.com
+Pin-Priority: 600
+PREFS
+}
+
+repair_nvidia_modprobe_config() {
+    # Debian's driver has a symlink at /etc/modprobe.d/nvidia.conf. dpkg can't replace it during the swap, and leaves
+    # NVIDIA's file as nvidia.conf.dpkg-new. Without that file nothing stops nouveau from loading at boot.
+    local conf="${MODPROBE_DIR:-/etc/modprobe.d}/nvidia.conf"
+    grep -qs '^blacklist nouveau' "$conf" && return 0
+
+    log "Restoring ${conf}, which keeps nouveau from loading..."
+    local leftovers
+    mapfile -t leftovers < <(dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' 'nvidia-*' 2>/dev/null | awk '$1 == "rc" {print $2}')
+    if (( ${#leftovers[@]} > 0 )); then
+        sudo apt-get -q -y purge "${leftovers[@]}" || return 1
+    fi
+    sudo rm -f "${conf}.dpkg-new" || return 1
+    sudo apt-get -q -y -o Dpkg::Options::=--force-confmiss install --reinstall nvidia-kernel-support || return 1
+    if ! grep -qs '^blacklist nouveau' "$conf"; then
+        log "Error: ${conf} does not blacklist nouveau. Do not reboot until it does"
+        return 1
+    fi
+}
+
+check_nvidia_module() {
+    # The driver only loads after a reboot if DKMS built it for the kernel that boots, which is the newest one
+    local kernel
+    kernel=$(linux-version list | linux-version sort | tail -1)
+    if ! sudo dkms status | grep -F ", ${kernel}, " | grep -E "^nvidia/${NVIDIA_DRIVER_BRANCH}\..*: installed"; then
+        log "Error: the NVIDIA module was not built for kernel ${kernel}. Do not reboot until 'sudo dkms autoinstall' works"
+        return 1
+    fi
+}
+
+outdated_nvidia_drivers() {
+    local installed latest
+    has_nvidia_gpu || return 0
+    installed=$(deb_version nvidia-driver)
+    [[ -n "$installed" ]] || return 0
+    # Read NVIDIA's index directly, since the repo isn't set up on machines that still have Debian's driver
+    latest=$(curl -fsSL --max-time 60 "${NVIDIA_REPO_URL}/Packages.gz" | gzip -dc |
+        awk -v branch="${NVIDIA_DRIVER_BRANCH}." '$1 == "Package:" {name = $2}
+            $1 == "Version:" && name == "nvidia-open" && index($2, branch) == 1 {print $2}' | sort -V | tail -1)
+    report_outdated nvidia-driver "$installed" "$latest"
+}
+
+# The newest wlroots release that a Sway release builds against. Sway's meson.build has a line like:
+#   wlroots_version = ['>=0.20.0', '<0.21.0']
+wlroots_version_for_sway() {
+    local series
+    series=$(curl -fsSL --max-time 30 "https://raw.githubusercontent.com/swaywm/sway/$1/meson.build" |
+        sed -nE "s/^wlroots_version = \['>=([0-9]+\.[0-9]+)\..*/\1/p")
+    [[ -n "$series" ]] || return 1
+    latest_git_tag https://gitlab.freedesktop.org/wlroots/wlroots.git "${series}."
+}
+
+# Print the newest release tag that is <prefix> followed by numbers, leaving out release candidates
+latest_git_tag() {
+    git ls-remote --tags --refs "$1" | sed 's|.*refs/tags/||' |
+        awk -v prefix="$2" 'index($0, prefix) == 1 && substr($0, length(prefix) + 1) ~ /^[0-9]+(\.[0-9]+)*$/' |
+        sort -V | tail -1 | grep .
+}
+
+latest_sway_package_version() {
+    # wlroots is built into the package, so its version is part of the package's version: a new wlroots needs a rebuild
+    local sway wlroots
+    sway=$(github_latest swaywm/sway) && wlroots=$(wlroots_version_for_sway "$sway") || return 1
+    echo "${sway}+wlroots${wlroots}"
+}
+
+outdated_sway() {
+    local installed
+    installed=$(deb_version sway)
+    [[ -n "$installed" ]] || return 0
+    report_outdated sway "$installed" "$(latest_sway_package_version)"
+}
+
+# Download <url> and <url>.sig into <dir>, and unpack the tarball there if the signature is from the sway and wlroots
+# release key. Sway's README names the key.
+fetch_sway_release() (
+    url="$1" dir="$2" file=$(basename "$1")
+    fingerprint="34FF9526CFEF0E97A340E2E40FDE7BE0E88F5E48"
+    cd "$dir" || return 1
+    curl -fsSL -O "$url" -O "${url}.sig" || { log "Error: could not download ${url}"; return 1; }
+    export GNUPGHOME="${dir}/gnupg"
+    if [[ ! -d "$GNUPGHOME" ]]; then
+        mkdir -m 700 "$GNUPGHOME" || return 1
+        curl -fsSL https://emersion.fr/.well-known/openpgpkey/hu/dj3498u4hyyarh35rkjfnghbjxug6b19 | gpg --quiet --import || return 1
+    fi
+    if ! gpg --status-fd 1 --verify "${file}.sig" "$file" 2>/dev/null | grep -q "^\[GNUPG:\] VALIDSIG .*${fingerprint}\$"; then
+        log "Error: ${file} is not signed by the sway release key ${fingerprint}"
+        return 1
+    fi
+    tar -xzf "$file"
+)
+
+install_sway() (
+    # Builds the latest Sway release, with the latest wlroots it supports, as a Debian package that replaces Debian's.
+    # NVIDIA cards need Sway 1.11 or later, which has explicit sync. See docs/guides/nvidia-drivers.md.
+    version=$(latest_sway_package_version) || { log "Error: could not find the latest sway and wlroots releases"; return 1; }
+    installed=$(deb_version sway)
+    if [[ -n "$installed" ]] && dpkg --compare-versions "$installed" ge "$version"; then
+        log "Sway ${installed} is already the latest version"
+        return 0
+    fi
+    sway="${version%%+*}"
+    wlroots="${version##*+wlroots}"
+    build="${CACHE_DIR}/sway-build"
+    stage="${build}/stage"
+
+    rm -rf "$build"
+    mkdir -p "$stage" || return 1
+    fetch_sway_release "https://github.com/swaywm/sway/releases/download/${sway}/sway-${sway}.tar.gz" "$build" || return 1
+    fetch_sway_release "https://gitlab.freedesktop.org/wlroots/wlroots/-/releases/${wlroots}/downloads/wlroots-${wlroots}.tar.gz" "$build" || return 1
+
+    install_sway_build_deps || return 1
+
+    # Build wlroots into sway. It needs newer libdrm and pixman than Debian has, so build those in too, instead of
+    # replacing libraries the rest of the system uses.
+    cd "${build}/sway-${sway}" || return 1
+    mkdir -p subprojects
+    mv "${build}/wlroots-${wlroots}" subprojects/wlroots || return 1
+    for library in "libdrm mesa/libdrm libdrm-2." "pixman pixman/pixman pixman-0."; do
+        read -r name project prefix <<< "$library"
+        repo="https://gitlab.freedesktop.org/${project}.git"
+        tag=$(latest_git_tag "$repo" "$prefix") || { log "Error: could not find the latest ${name}"; return 1; }
+        git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$tag" "$repo" "subprojects/${name}" || return 1
+    done
+    meson setup build --prefix=/usr --sysconfdir=/etc --buildtype=release --force-fallback-for=libdrm,pixman-1,pixman \
+        -Dwerror=false -Ddefault-wallpaper=false -Dwlroots:werror=false -Dwlroots:default_library=static \
+        -Dlibdrm:default_library=static -Dpixman:default_library=static \
+        -Dpixman:tests=disabled -Dpixman:demos=disabled || return 1
+    ninja -C build || return 1
+    DESTDIR="$stage" meson install -C build --skip-subprojects --quiet || return 1
+
+    package_sway "$stage" "$version" "${build}/sway.deb" || return 1
+    install_via_apt "${build}/sway.deb" || return 1
+    rm -rf "$build"
+    log "Sway ${version} installed. Log out and back in to use it."
+)
+
+install_sway_build_deps() {
+    local codename
+    codename=$(. /etc/os-release; echo "$VERSION_CODENAME")
+    if ! apt-cache policy | grep -q "debian\.org/debian ${codename}-backports/main"; then
+        printf '%s\n' "Types: deb" "URIs: http://deb.debian.org/debian" "Suites: ${codename}-backports" \
+            "Components: main" "Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp" |
+            sudo tee /etc/apt/sources.list.d/encamp-backports.sources >/dev/null || return 1
+    fi
+    install_via_apt build-essential dpkg-dev fakeroot meson ninja-build pkgconf scdoc glslang-tools hwdata xwayland \
+        libcairo2-dev libcap-dev libdisplay-info-dev libdrm-dev libegl-dev libevdev-dev libgbm-dev \
+        libgdk-pixbuf-2.0-dev libgles-dev libinput-dev libjson-c-dev liblcms2-dev libliftoff-dev libpango1.0-dev \
+        libpciaccess-dev libpcre2-dev libpixman-1-dev libseat-dev libsystemd-dev libudev-dev libvulkan-dev \
+        libxcb-composite0-dev libxcb-dri3-dev libxcb-errors-dev libxcb-ewmh-dev libxcb-icccm4-dev libxcb-present-dev \
+        libxcb-render-util0-dev libxcb-res0-dev libxcb-xfixes0-dev libxcb-xinput-dev || return 1
+    # wlroots needs newer versions of these than stable has. This also upgrades the matching runtime libraries.
+    install_via_apt -t "${codename}-backports" libwayland-dev libwayland-bin libxkbcommon-dev wayland-protocols
+}
+
+package_sway() (
+    # Turn an installed tree into sway.deb. It includes the two files that Debian adds to its own sway package.
+    stage="$1" version="$2" deb="$3"
+    mkdir -p "${stage}/etc/sway/config.d" "${stage}/usr/share/xdg-desktop-portal" "${stage}/DEBIAN" || return 1
+    cat > "${stage}/etc/sway/config.d/50-systemd-user.conf" <<'CONF'
+# Import variables into the systemd user environment: https://github.com/swaywm/sway/wiki#systemd-and-dbus-activation-environments
+exec systemctl --user import-environment DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP
+
+exec hash dbus-update-activation-environment 2>/dev/null && \
+        dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
+CONF
+    # The default config sets a wallpaper, which this package leaves out because Debian's sway-backgrounds has it
+    sed -i 's/^output \* bg /# &/' "${stage}/etc/sway/config" || return 1
+    printf '[preferred]\ndefault=wlr;gtk;\n' > "${stage}/usr/share/xdg-desktop-portal/sway-portals.conf"
+
+    # dpkg-shlibdeps works out the library dependencies, and needs a debian/control to run
+    work=$(mktemp -d) || return 1
+    mkdir "${work}/debian"
+    printf 'Source: sway\n\nPackage: sway\nArchitecture: amd64\n' > "${work}/debian/control"
+    depends=$(cd "$work" && dpkg-shlibdeps -O "${stage}"/usr/bin/* | sed -n 's/^shlibs:Depends=//p')
+    rm -rf "$work"
+    [[ -n "$depends" ]] || { log "Error: could not work out sway's dependencies"; return 1; }
+
+    cat > "${stage}/DEBIAN/control" <<CONTROL
+Package: sway
+Version: ${version}
+Architecture: amd64
+Maintainer: encamp <encamp@localhost>
+Section: x11
+Priority: optional
+Depends: libgl1-mesa-dri, swaybg, ${depends}
+Recommends: xwayland
+Description: i3-compatible Wayland compositor, built by encamp
+ The latest Sway release, with wlroots, libdrm and pixman built in.
+CONTROL
+    (cd "$stage" && find etc -type f -printf '/%p\n') > "${stage}/DEBIAN/conffiles"
+    dpkg-deb --root-owner-group --build "$stage" "$deb"
+)
+
+# --- Update checks ---
+#
+# Every install_<app> that a target runs needs an outdated_<app>, which 'encamp updates' calls to check it. It prints a
+# "name<TAB>installed<TAB>latest" line if the app is out of date (report_outdated does this), and returns non-zero if it
+# can't tell. 'encamp updates apply' then runs update_<app>, or install_<app> if there is no update_<app>.
+
+outdated_rust() {
+    # Lines look like "stable-x86_64-unknown-linux-gnu - update available: 1.100.1 (...) -> 1.101.0 (...)".
+    # rustup exits 100 when there are updates.
+    local output code
+    output=$(rustup check)
+    code=$?
+    (( code == 0 || code == 100 )) || return 1
+    sed -nE 's/^(\S+) - update available ?: (\S+).* -> (\S+).*/\1\t\2\t\3/Ip' <<< "$output"
+}
+update_rust() { rustup update; }
+
+outdated_uv() { report_outdated uv "$(uv --version | awk '{print $2}')" "$(github_latest astral-sh/uv)"; }
+# Not the installer: it would also try to recreate the general venv
+update_uv() { uv self update; }
+
+outdated_fnm() {
+    local lts
+    report_outdated fnm "$(fnm --version | awk '{print $2}')" "$(github_latest Schniz/fnm)" || return 1
+    lts=$(fnm ls-remote --lts | tail -1 | awk '{print $1}')
+    [[ -n "$lts" ]] || return 1
+    if ! fnm list | grep -qwF "$lts"; then
+        printf 'node (LTS)\t%s\t%s\n' "$(fnm list | grep -oE 'v[0-9.]+' | sort -V | tail -1)" "$lts"
+    fi
+}
+
+outdated_bitwarden() {
+    local url latest
+    url=$(curl -fsSLI --max-time 30 -o /dev/null -w '%{url_effective}' "https://bitwarden.com/download/?app=cli&platform=linux")
+    latest=$(grep -oE 'linux-[0-9]+\.[0-9]+\.[0-9]+\.zip' <<< "$url" | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+    report_outdated bitwarden-cli "$(bw --version 2>/dev/null)" "$latest"
+}
+
+outdated_neovim() {
+    report_outdated neovim "$(nvim --version | sed -nE '1s/^NVIM v//p')" "$(github_latest neovim/neovim)"
+}
+
+outdated_claude() {
+    report_outdated claude-code "$(claude --version | awk '{print $1}')" \
+        "$(curl -fsSL --max-time 30 https://downloads.claude.ai/claude-code-releases/latest)"
+}
+update_claude() { claude update; }
+
+outdated_skills() { outdated_git_clone skills "$SKILLS_DIR"; }
+outdated_user_scripts() { outdated_git_clone user-scripts "$USER_SCRIPTS_DIR"; }
+outdated_figlet_fonts() { outdated_git_clone figlet-fonts "$FIGLET_FONTS_DIR"; }
+
+outdated_kitty() { report_outdated kitty "$(kitty --version | awk '{print $2}')" "$(github_latest kovidgoyal/kitty)"; }
+# launch=n: don't open a kitty window afterwards
+update_kitty() { curl -fsSL https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin launch=n; }
+
+outdated_obsidian() { report_outdated obsidian "$(deb_version obsidian)" "$(github_latest obsidianmd/obsidian-releases)"; }
+
+outdated_vscode() {
+    local installed
+    installed=$(deb_version code)
+    report_outdated vscode "${installed%%-*}" \
+        "$(curl -fsSL --max-time 30 https://update.code.visualstudio.com/api/releases/stable | jq -r '.[0] // empty')"
+}
+
+outdated_proton_bridge() {
+    report_outdated proton-bridge "$(deb_version protonmail-bridge)" \
+        "$(curl -fsSL --max-time 30 https://proton.me/support/installing-bridge-linux-deb-file |
+            grep -oP 'protonmail-bridge_\K[\d.]+-\d+(?=_amd64\.deb)' | head -1)"
+}
+
+outdated_ubooquity() {
+    local url
+    [[ -f "${BIN_DIR}/Ubooquity.jar" ]] || return 0
+    url=$(curl -fsSLI --max-time 30 -o /dev/null -w "%{url_effective}" "http://vaemendis.net/ubooquity/service/download.php")
+    # Installs from before encamp recorded the version count as version 0
+    report_outdated ubooquity "$(cat "${STATE_DIR}/ubooquity-version" 2>/dev/null || echo 0)" \
+        "$(grep -oP 'Ubooquity-\K[\d.]+(?=\.zip)' <<< "$url")"
+}
+
+# These come from apt repositories, which their installers set up
+outdated_claude_desktop() { outdated_via_apt claude-desktop; }
+update_claude_desktop() { update_via_apt claude-desktop; }
+outdated_dotnet_runtime() { outdated_via_apt dotnet-runtime-10.0; }
+update_dotnet_runtime() { update_via_apt dotnet-runtime-10.0; }
+outdated_dotnet_sdk() { outdated_via_apt dotnet-sdk-10.0; }
+update_dotnet_sdk() { update_via_apt dotnet-sdk-10.0; }
+outdated_steam() { outdated_via_apt steam-launcher; }
+update_steam() { update_via_apt steam-launcher; }
+outdated_gcloud() { outdated_via_apt google-cloud-cli; }
+update_gcloud() { update_via_apt google-cloud-cli; }
+outdated_noctalia() { outdated_via_apt noctalia; }
+update_noctalia() { update_via_apt noctalia; }
+outdated_greetd() { outdated_via_apt greetd; }
+update_greetd() { update_via_apt greetd; }

@@ -12,12 +12,14 @@ How to install and use encamp. To change encamp itself, see the [developer guide
   - [Re-run one module](#re-run-one-module)
   - [Share a config change between machines](#share-a-config-change-between-machines)
   - [Check a machine](#check-a-machine)
+  - [Update installed software](#update-installed-software)
   - [Run a command on every machine](#run-a-command-on-every-machine)
   - [Read a setup guide](#read-a-setup-guide)
 - [Command reference](#command-reference)
   - [encamp apply](#encamp-apply)
   - [encamp sync](#encamp-sync)
   - [encamp status](#encamp-status)
+  - [encamp updates](#encamp-updates)
   - [encamp guides](#encamp-guides)
   - [encamp secrets](#encamp-secrets)
 - [Targets](#targets)
@@ -130,7 +132,7 @@ What to expect:
 
 - `sudo` asks for your password, and some third-party installers ask questions of their own.
 - Before starting a user service or timer that isn't running, a dialog asks `Start systemd service '<name>'?`. Answering no leaves it enabled but not started. A service that has a timer isn't offered, because starting it would run the job right away.
-- `base` builds Neovim from source, which takes a while.
+- `base` builds Neovim from source and `desktop` builds Sway, which takes a while.
 - The first failing step stops the run. Fix the cause and run the same command again.
 
 What can go wrong:
@@ -191,6 +193,27 @@ To see which files are uncommitted:
 encamp status changes
 ```
 
+### Update installed software
+
+```sh
+encamp updates          # list what has an update
+encamp updates apply    # list, ask, then install all of it
+```
+
+The list covers what the applied targets install, whether it comes from apt, cargo, uv or a vendor's installer:
+
+```text
+PACKAGE        INSTALLED      LATEST
+uv             0.13.10        0.14.0
+pandas         3.1.1          3.1.2
+sway           1.10.1-2       1.12+wlroots0.20.3
+nvidia-driver  550.163.01-2   595.112.13-1
+```
+
+Run `apply` in tmux if the list has `nvidia-driver` or `sway`, and reboot afterwards. See [NVIDIA drivers](guides/nvidia-drivers.md#upgrading).
+
+It doesn't cover the rest of the system's packages. Use `sudo apt update && sudo apt upgrade` for those.
+
 ### Run a command on every machine
 
 The zsh config that `base` stows has an `ssh-run-all` function:
@@ -216,6 +239,7 @@ encamp guides secrets      # read one guide
 | `encamp apply <target> [module]` | Set up this machine |
 | `encamp sync <push\|pull> [message]` | Sync the repository with its remote |
 | `encamp status [changes]` | Show the version, applied targets and repository state, or list uncommitted changes |
+| `encamp updates [apply]` | List installed packages that have updates, or install the updates |
 | `encamp guides [list\|<name>]` | Browse or read the guides |
 | `encamp secrets <command>` | Manage secrets |
 | `encamp help`, `-h`, `--help` | Show usage |
@@ -275,6 +299,15 @@ Without an argument, it prints:
 
 With nothing to list, it prints `===> Nothing to commit, working tree clean`.
 
+### encamp updates
+
+| Command | Does |
+|---|---|
+| *(none)* | List the updates for every applied target. Needs no `sudo`, and installs nothing |
+| `apply` | List the updates, ask, then install them all. A failed update doesn't stop the others |
+
+Only `y`, `yes` or Enter accept the question. Software that a target lists but isn't installed is named, not installed. The exit status is 1 if a check or an update failed.
+
 ### encamp guides
 
 | Argument | Does |
@@ -302,7 +335,7 @@ Each script in [`scripts/targets/`](../scripts/targets/) is the full list of wha
 | Target | Packages | User configs | User services |
 |---|---|---|---|
 | `base` | Command-line tools, Rust, uv, Python libraries, Node (fnm), Bitwarden CLI, Neovim, Claude Code, skills, scripts, figlet fonts | Git, zsh, Neovim, tmux, SSH, GnuPG and other shell tools | `ssh-agent` |
-| `desktop` | Sway and wlgreet, kitty, VS Code, Steam, Obsidian, Claude Desktop, Noctalia, NVIDIA drivers, greetd | DankMaterialShell, fuzzel, kitty, niri, irssi, Sway, Noctalia | None |
+| `desktop` | The latest Sway (built from source), wlgreet, kitty, VS Code, Steam, Obsidian, Claude Desktop, Noctalia, NVIDIA drivers (if there is an NVIDIA GPU), greetd | DankMaterialShell, fuzzel, kitty, niri, irssi, Sway, Noctalia | None |
 | `headless-workstation` | irssi, rtorrent, .NET runtime and SDK | irssi | `cmg-util` and its timer |
 | `lan-services` | PostgreSQL, nginx, restic, pypiserver, Proton Mail Bridge, Ubooquity, Google Cloud CLI | cannalerts, gmail-joy, goldman, and the NAS, Gmail and Google Calendar backups | Ubooquity, Proton Mail Bridge and its forwarder, gmail-joy, cannalerts, and the NAS, Gmail and Google Calendar backups |
 
@@ -329,6 +362,7 @@ Settings are in [`scripts/settings.sh`](../scripts/settings.sh). Edit the file t
 | `SKILLS_REPO_URL`, `SKILLS_DIR`, `CLAUDE_SKILLS_LINK` | `1npo/skills`, `~/.agents/skills`, `~/.claude/skills` | Claude Code skills |
 | `USER_SCRIPTS_REPO_URL`, `USER_SCRIPTS_DIR` | `1npo/scripts`, `~/.local/bin/scripts` | Standalone scripts |
 | `FIGLET_FONTS_REPO_URL`, `FIGLET_FONTS_DIR` | `xero/figlet-fonts`, `~/.local/share/figlet` | Extra figlet fonts |
+| `NVIDIA_DRIVER_BRANCH` | `595` | Branch of the [NVIDIA driver](guides/nvidia-drivers.md) to install |
 | `ARCH` | `x86_64` | Names the Neovim package file |
 | `BIN_DIR` | `~/.local/bin` | Where commands go |
 | `SHARE_DIR` | `~/.local/share/encamp` | The clone encamp works from |
@@ -372,6 +406,7 @@ Manual steps that encamp doesn't automate, or background on what it does. Read t
 | `Error: could not rebase the unpushed commits in ...` | Your commits and the remote's change the same lines. Nothing was changed. Run the `git rebase` command it prints, resolve the conflicts, then run again. |
 | `... has unresolved merge conflicts. ...` | Resolve them in `~/.local/share/encamp`, then run again. |
 | `Error: 'encamp guides' needs fzf and glow. ...` | Run `encamp apply base packages`. |
+| `<name>: the check failed` in `encamp updates` | The version lookup failed. Read the lines below it. It is often the network, or a vendor changed a page. |
 
 encamp writes no log file; read the terminal output. For services, use `journalctl --user -u <name>`.
 

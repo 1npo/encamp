@@ -28,6 +28,9 @@ USER_SCRIPTS_DIR="${HOME}/.local/bin/scripts"
 FIGLET_FONTS_REPO_URL="https://github.com/xero/figlet-fonts.git"
 FIGLET_FONTS_DIR="${HOME}/.local/share/figlet"
 
+# Branch of the NVIDIA driver to install from NVIDIA's apt repo. Sway needs 555 or later to render without flicker.
+NVIDIA_DRIVER_BRANCH="595"
+
 ARCH="x86_64"  # One of x86_64, arm64
 
 BIN_DIR="${HOME}/.local/bin"
