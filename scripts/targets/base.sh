@@ -37,6 +37,7 @@ packages() {
         rclone
         samba
         smbclient
+        cifs-utils
         wireguard
         openvpn
         ca-certificates
