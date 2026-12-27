@@ -92,7 +92,6 @@ config_user() {
         ssh
         smb
         systemd
-        rclone
         python_keyring
         gnupg
         wallpapers

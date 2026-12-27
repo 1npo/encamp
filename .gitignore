@@ -41,3 +41,7 @@ configs/user/gmail-joy/.config/gmail-joy/env
 
 # nvim: lazy.nvim lockfile
 **/lazy-lock.json
+
+# rclone: rclone rewrites rclone.conf (refreshed tokens) on every use, so it is a local, untracked file.
+# Machines set up earlier have ~/.config/rclone symlinked into this directory; it is no longer stowed.
+configs/user/rclone/
