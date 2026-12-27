@@ -35,6 +35,7 @@ Commands:
   apply <target> [module]      Set up this machine (module defaults to 'all')
   sync <push|pull> [message]   Sync the encamp repo with its git remote
   status [changes]             Show the version, applied targets and repo state, or list uncommitted changes
+  updates [apply]              List installed packages that have updates, or install the updates
   guides [list|<name>]         Browse or read the guides
   secrets <command>            Manage secrets (run: encamp secrets help)
   help                         Show this message
@@ -59,6 +60,7 @@ case "$COMMAND" in
     guides)  shift; source "${SCRIPT_DIR}/lib/guides.sh"; guides_main "$@"; exit $? ;;
     sync)    shift; source "${SCRIPT_DIR}/lib/sync.sh"; sync_main "$@"; exit $? ;;
     status)  shift; source "${SCRIPT_DIR}/lib/status.sh"; status_main "$@"; exit $? ;;
+    updates) shift; source "${SCRIPT_DIR}/lib/updates.sh"; updates_main "$@"; exit $? ;;
 esac
 
 log "Starting encamp v${VERSION}"
@@ -72,7 +74,7 @@ case "$COMMAND" in
     secrets) shift; source "${SCRIPT_DIR}/lib/secrets.sh"; secrets_main "$@"; exit $? ;;
     apply)   shift ;;
     *)
-        log "Error: unknown command '${COMMAND}'. Must be one of: apply, sync, status, guides, secrets, help"
+        log "Error: unknown command '${COMMAND}'. Must be one of: apply, sync, status, updates, guides, secrets, help"
         log "Run 'encamp help' for usage."
         exit 1
         ;;

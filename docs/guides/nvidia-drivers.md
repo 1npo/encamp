@@ -1,6 +1,46 @@
-# NVIDIA drivers (and why not nouveau)
+# NVIDIA drivers and Sway (and why not nouveau)
 
-`encamp apply desktop` installs Debian's proprietary NVIDIA driver through `install_nvidia_drivers`. It adds `contrib` and `non-free` to the apt sources, checks the Debian archive keys against their published fingerprints, installs `nvidia-driver` with the kernel headers. The `nvidia-drm modeset=1 fbdev=1` option is a system config (`configs/system/stargate/etc/modprobe.d/nvidia-drm-modeset.conf`), so run `encamp apply desktop packages` and `encamp apply desktop config-system`. Reboot afterwards.
+On a machine with an NVIDIA GPU, `encamp apply desktop` installs:
+
+- **The driver** from NVIDIA's apt repository, with the open kernel modules (`install_nvidia_drivers`). It stays on the branch set by `NVIDIA_DRIVER_BRANCH` in `scripts/settings.sh`.
+- **The latest Sway**, built from source with the latest wlroots it supports (`install_sway`). This applies to every `desktop` machine.
+- **The `nvidia-drm modeset=1 fbdev=1` option**, as a system config (`configs/system/stargate/etc/modprobe.d/nvidia-drm-modeset.conf`).
+
+## Why not Debian's packages
+
+The NVIDIA driver needs *explicit sync* on Wayland. Without it, Sway can show frames that the GPU hasn't finished drawing, and windows flicker. VS Code and other Electron apps are the worst. Both sides have to support it:
+
+| | Needed | Debian 13 |
+|---|---|---|
+| NVIDIA driver | 555 | 550 (also in backports, testing and unstable) |
+| Sway | 1.11 | 1.10 |
+
+To make one app usable without upgrading, turn its GPU acceleration off: set `"disable-hardware-acceleration": true` in `~/.vscode/argv.json`, or start an Electron app with `--disable-gpu`. Quit the app fully first.
+
+## Upgrading
+
+1. Run the upgrade in tmux, so it survives if the display doesn't:
+
+   ```sh
+   tmux new -A -s upgrade
+   encamp updates apply                                      # on a machine that is already set up
+   encamp apply desktop packages                             # or, on a new machine
+   ```
+
+   If the display goes away, press Ctrl+Alt+F3, log in and run `tmux attach -t upgrade`.
+
+2. If it ended without errors, reboot. Until then, newly started programs may fail to use the GPU, because the old kernel module is still loaded.
+
+Don't reboot after an error about `nouveau` or the kernel module. Both commands are safe to run again.
+
+What the installers do to protect the running system:
+
+- The driver step downloads everything before it changes anything, and swaps the drivers in one apt transaction.
+- It checks that the module was built for the newest kernel, and that nouveau is still blocked. Debian's driver leaves a link behind that stops NVIDIA's `/etc/modprobe.d/nvidia.conf` from being installed, so encamp puts the file back.
+- NVIDIA's repository can only supply the driver and its libraries. It also has CUDA and its own `dkms`, which apt ignores.
+- Sway is installed as a normal package, `sway`, in place of Debian's. libdrm and pixman are built into it, because Debian's are too old. The Wayland and xkbcommon libraries are upgraded from Debian backports.
+
+Debian's security updates don't cover this Sway or driver. Run `encamp updates` to check for new versions.
 
 ## Why not nouveau
 
@@ -19,7 +59,8 @@ The GPU hits an MMU fault, nouveau kills Sway's GPU channel, and Sway then segfa
 Verify the driver:
 
 ```sh
-nvidia-smi                                      # lists the RTX 4070 SUPER
+nvidia-smi                                      # lists the RTX 4070 SUPER and the driver version
+swaymsg -t get_version                          # 1.11 or later
 lsmod | grep -E 'nvidia|nouveau'                # nvidia present, nouveau absent
 cat /sys/module/nvidia_drm/parameters/modeset   # prints Y
 ```
@@ -62,6 +103,31 @@ gpgv --keyring /usr/share/keyrings/debian-archive-keyring.pgp InRelease
 
 It should print `Good signature`. A `NO_PUBKEY`, `not signed` or `EXPKEYSIG` message from `apt update` means a signature check failed: stop.
 
+## Going back to Debian's driver and Sway
+
+From a TTY (Ctrl+Alt+F3) if the desktop doesn't come up. You need a network connection.
+
+The driver:
+
+```sh
+sudo rm -f /etc/apt/sources.list.d/nvidia.list /etc/apt/preferences.d/encamp-nvidia
+sudo apt purge $(dpkg-query -W -f '${binary:Package} ${Version}\n' '*nvidia*' 'libcuda*' 'libnv*' 'libxnvctrl*' | awk '$2 ~ /^595[.-]/ {print $1}')
+sudo apt update
+sudo apt install --allow-downgrades nvidia-driver nvidia-driver-libs:i386 \
+    libnvidia-egl-gbm1/trixie libnvidia-egl-gbm1:i386/trixie
+sudo reboot
+```
+
+Change `595` if `NVIDIA_DRIVER_BRANCH` is different.
+
+Sway:
+
+```sh
+sudo apt install --allow-downgrades sway/trixie
+```
+
+The next `encamp apply desktop packages` or `encamp updates apply` upgrades them again. To stop that, remove `install_nvidia_drivers` or `install_sway` from `packages()` in `scripts/targets/desktop.sh`, and add `sway` back to `PACKAGES_APT`.
+
 ## Reverting to nouveau
 
 Nouveau is unstable on this machine (see [Why not nouveau](#why-not-nouveau)), so only do this if the proprietary driver is worse for you. Expect the Sway crashes to come back.
@@ -73,13 +139,13 @@ If the desktop doesn't come up, switch to a TTY (Ctrl+Alt+F3), log in and run:
 ```sh
 sudo apt purge 'nvidia*' 'libnvidia*'
 sudo apt autoremove
-sudo rm -f /etc/modprobe.d/nvidia-drm-modeset.conf
+sudo rm -f /etc/modprobe.d/nvidia-drm-modeset.conf /etc/apt/sources.list.d/nvidia.list /etc/apt/preferences.d/encamp-nvidia
 ls /etc/modprobe.d/ /etc/modprobe.d/*nvidia* 2>/dev/null
 sudo update-initramfs -u
 sudo reboot
 ```
 
-Purging the driver removes the `nvidia-blacklist-nouveau.conf` file that stopped nouveau from loading. The `ls` should show no `nvidia*` blacklist or options files left. If one remains, delete it before the `update-initramfs` line. Leave `firmware-misc-nonfree` and `firmware-nvidia-graphics` installed, since nouveau's GSP support needs the NVIDIA firmware.
+Purging the driver removes `/etc/modprobe.d/nvidia.conf`, which stopped nouveau from loading. The `ls` should show no `nvidia*` blacklist or options files left. If one remains, delete it before the `update-initramfs` line. Leave `firmware-misc-nonfree` and `firmware-nvidia-graphics` installed, since nouveau's GSP support needs the NVIDIA firmware.
 
 ### 2. Make it stick in encamp
 

@@ -41,6 +41,7 @@ encamp apply desktop
 | `encamp apply <target> [module]` | Set up this machine |
 | `encamp sync <push\|pull>` | Sync configs with the Git remote |
 | `encamp status [changes]` | Show the version, applied targets and repository state, or list uncommitted changes |
+| `encamp updates [apply]` | List installed packages that have updates, or install the updates |
 | `encamp guides [list\|<name>]` | Browse or read the setup guides |
 | `encamp secrets <command>` | Manage secrets in a `pass` store |
 

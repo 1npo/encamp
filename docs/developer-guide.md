@@ -64,7 +64,7 @@ tests/                   Bats tests and test_helper.bash
 flowchart LR
     user([You]) --> main[scripts/main.sh]
     boot[install.sh] -- "clone, link" --> repo[("~/.local/share/encamp")]
-    main --> cmds["lib/sync.sh, status.sh,<br/>guides.sh, secrets.sh"]
+    main --> cmds["lib/sync.sh, status.sh, updates.sh,<br/>guides.sh, secrets.sh"]
     main --> target["targets/&lt;target&gt;.sh"]
     target --> libs["lib/install_*.sh"]
     libs --> repo
@@ -90,12 +90,23 @@ All four must exist, because `all` calls each. `config_user` must be safe to cal
 
 `run_step <function> <check_command> [args...]` in [`lib/utils.sh`](../scripts/lib/utils.sh) runs one install step. If `check_command` is on `PATH`, it skips the step; pass `""` to always run it. A non-zero exit stops encamp.
 
+### Update checks
+
+`encamp updates` has no package list of its own. [`lib/updates.sh`](../scripts/lib/updates.sh) sources each applied target, replaces `run_step` and calls `packages()`, so every install step is checked instead of run. For the step `install_<name>` it calls:
+
+| Function | When | Must |
+|---|---|---|
+| `outdated_<name>` | Always | Print a `name<TAB>installed<TAB>latest` line for each update, and return non-zero if it can't tell |
+| `update_<name>` | `updates apply`, if there are updates | Install them. Optional: `install_<name>` is used if it's missing |
+
+Both get the arguments of the install step. Checks run in parallel, without `sudo`. `outdated_via_apt` uses package lists of its own in `~/.cache/encamp/apt-check`.
+
 ### Where code goes
 
 | File | Holds |
 |---|---|
-| `lib/install_via.sh` | Installs through a package manager |
-| `lib/install_app.sh` | One `install_<app>` function per application |
+| `lib/install_via.sh` | Installs, checks and updates through a package manager |
+| `lib/install_app.sh` | One `install_<app>` and one `outdated_<app>` function per application |
 | `lib/install_configs.sh` | Stow and system file copies |
 | `lib/install_services.sh` | systemd units |
 | `lib/<command>.sh` | One command's logic and usage text |
@@ -105,7 +116,7 @@ All four must exist, because `all` calls each. `config_user` must be safe to cal
 
 `main.sh` sources `settings.sh` and `lib/utils.sh`, then:
 
-- runs `help`, `version`, `guides`, `sync` and `status` before the startup banner, because they're interactive or their output is read directly
+- runs `help`, `version`, `guides`, `sync`, `status` and `updates` before the startup banner, because they're interactive or their output is read directly
 - runs `secrets` and `apply` after it
 
 ### State and external systems
@@ -125,6 +136,7 @@ All four must exist, because `all` calls each. `config_user` must be safe to cal
 - **`sync` points `origin` at an SSH alias.** `install.sh` clones over HTTPS, which works before SSH is set up.
 - **`sync` rebases unpushed commits.** Every machine commits to `main`, so branches diverge often. `pull` and `push` both rebase, with `--rebase-merges` to keep `--no-ff` merges. A conflict aborts the rebase and changes nothing.
 - **`sync` stashes instead of using `git pull --autostash`.** Autostash exits 0 even when it leaves conflict markers, and these files are live configs.
+- **Sway and the NVIDIA driver don't come from Debian.** Debian's versions flicker together. See [NVIDIA drivers](guides/nvidia-drivers.md#why-not-debians-packages).
 - **`~/.claude` and skills aren't tracked.** Claude Code rewrites its own settings, which left every machine with uncommitted changes. On machines set up earlier, `~/.claude` still links into the ignored `configs/user/claude/`.
 
 ## How to make changes
@@ -133,8 +145,9 @@ All four must exist, because `all` calls each. `config_user` must be safe to cal
 
 1. For apt, cargo or pip, add the name to the list in the target's `packages()`.
 2. Otherwise, write `install_<app>` in `scripts/lib/install_app.sh` (copy `install_figlet_fonts` or `install_claude_desktop`) and add `run_step install_<app> <command>` to the target. Return non-zero on failure.
-3. Add a test in `tests/` with mocked commands (copy `tests/install_claude.bats`).
-4. Update [Targets](user-guide.md#targets).
+3. For step 2, also write `outdated_<app>`, so that `encamp updates` covers it. Use `report_outdated` with `github_latest`, `deb_version` or `outdated_via_apt`. Add `update_<app>` if running the installer again isn't the right way to update. For a new package manager, write `install_via_<x>`, `outdated_via_<x>` and `update_via_<x>`. A test fails if a target's installer has no `outdated_` function.
+4. Add a test in `tests/` with mocked commands (copy `tests/install_claude.bats`).
+5. Update [Targets](user-guide.md#targets).
 
 ### Add a user config
 
@@ -225,6 +238,7 @@ The version is in `VERSION`, in `MAJOR.MINOR.PATCH` form. A release is a `chore/
 - **`apply` records the target first.** A failed or partial run still adds it to the `targets` file. Delete the line to undo.
 - **Stow can link a whole directory.** New files a program writes there, including keys, land in the repository. `.gitignore` covers the known ones.
 - **`run_step` with no check command** (`run_step install_system_configs`) passes the function its own name as an argument. It works because those functions ignore arguments.
+- **Pass `run_step` a second argument**, `""` if there is no check command. `encamp updates` reads it to tell whether an app is installed.
 - **`ubooquity` and `gcloud` run every time**, since they have no check command.
 - **Empty `USER_SERVICES`** returns early, so `desktop` doesn't enable lingering by itself.
 

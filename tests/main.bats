@@ -54,7 +54,7 @@ teardown() {
 @test "main.sh unknown command error lists commands and points to help" {
     run_main "guide"
     [ "$status" -eq 1 ]
-    [[ "$output" =~ "apply, sync, status, guides, secrets, help" ]]
+    [[ "$output" =~ "apply, sync, status, updates, guides, secrets, help" ]]
     [[ "$output" =~ "encamp help" ]]
 }
 
