@@ -94,7 +94,7 @@ status_main() {
             if [[ -z "${fetched}" ]]; then
                 note=" (fetch failed, may be out of date)"
             elif (( behind > 0 && ahead > 0 )); then
-                note=" (diverged: encamp sync pull can't fast-forward)"
+                note=" (diverged, run: encamp sync pull)"
             elif (( behind > 0 )); then
                 note=" (run: encamp sync pull)"
             fi
