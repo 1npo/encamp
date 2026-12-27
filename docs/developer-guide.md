@@ -123,7 +123,8 @@ All four must exist, because `all` calls each. `config_user` must be safe to cal
 
 - **User configs are linked, system configs are copied.** Editing a dotfile edits the repository. System files need `sudo`, and changes made to them on a machine don't come back.
 - **`sync` points `origin` at an SSH alias.** `install.sh` clones over HTTPS, which works before SSH is set up.
-- **`sync pull` stashes instead of using `git pull --autostash`.** Autostash exits 0 even when it leaves conflict markers, and these files are live configs.
+- **`sync` rebases unpushed commits.** Every machine commits to `main`, so branches diverge often. `pull` and `push` both rebase, with `--rebase-merges` to keep `--no-ff` merges. A conflict aborts the rebase and changes nothing.
+- **`sync` stashes instead of using `git pull --autostash`.** Autostash exits 0 even when it leaves conflict markers, and these files are live configs.
 - **`~/.claude` and skills aren't tracked.** Claude Code rewrites its own settings, which left every machine with uncommitted changes. On machines set up earlier, `~/.claude` still links into the ignored `configs/user/claude/`.
 
 ## How to make changes

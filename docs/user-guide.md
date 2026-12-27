@@ -160,7 +160,7 @@ Run `base config-user` before any `services` module: the unit files come from th
    encamp sync push "Update zsh config"
    ```
 
-   It lists the changes and asks before committing, then lists the commits and asks before pushing. Enter means yes.
+   It lists the changes and asks before committing, then lists the commits and asks before pushing. Enter means yes. If another machine has pushed since your last sync, it pulls those commits in first.
 
 3. On each other machine:
 
@@ -168,7 +168,7 @@ Run `base config-user` before any `services` module: the unit files come from th
    encamp sync pull
    ```
 
-   It fast-forwards the repository and re-links the user configs for every applied target.
+   It pulls the remote commits, rebases any unpushed ones on top, and re-links the user configs for every applied target.
 
 > [!IMPORTANT]
 > `push` stages every change in the repository (`git add -A`). Check the list before you answer, so that no key or token gets committed.
@@ -241,8 +241,8 @@ encamp apply <target> [module]
 
 | Command | Does |
 |---|---|
-| `push [message]` | Commit local changes, then push unpushed commits, asking before each. The default message is `Update config-user from <hostname> <date>` |
-| `pull` | Fast-forward from the remote and re-link user configs |
+| `push [message]` | Commit local changes, then push unpushed commits, asking before each. If the remote has new commits, rebase onto them first and re-link user configs. The default message is `Update config-user from <hostname> <date>` |
+| `pull` | Pull from the remote, rebasing unpushed commits, and re-link user configs |
 
 Only `y`, `yes` or Enter accept a question. Closed input declines it.
 
@@ -369,7 +369,7 @@ Manual steps that encamp doesn't automate, or background on what it does. Read t
 | `Error: <step> failed with exit code <n>` | Read the output above it, fix the cause and re-run. |
 | `Error: service definition not found: ...` | Run `encamp apply base config-user` and the target's `config-user` first. |
 | `Error: git fetch failed` | Check the network and the `github-1npo` SSH entry and key. |
-| `... has local commits and cannot fast-forward. Push or reset them, then run again` | Run `encamp sync push`, or reconcile the branches with Git in `~/.local/share/encamp`. |
+| `Error: could not rebase the unpushed commits in ...` | Your commits and the remote's change the same lines. Nothing was changed. Run the `git rebase` command it prints, resolve the conflicts, then run again. |
 | `... has unresolved merge conflicts. ...` | Resolve them in `~/.local/share/encamp`, then run again. |
 | `Error: 'encamp guides' needs fzf and glow. ...` | Run `encamp apply base packages`. |
 
