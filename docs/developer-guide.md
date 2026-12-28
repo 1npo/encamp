@@ -163,7 +163,7 @@ Both get the arguments of the install step. Checks run in parallel, without `sud
 
 `_base` is copied first and the host's files overwrite it. Neither is copied to a host without its own directory.
 
-For greetd, `etc/greetd/config.toml` sets the greeter and `etc/greetd/wlgreet.toml` the session it starts (see `configs/system/stargate`).
+For greetd, `etc/greetd/config.toml` sets the greeter and `etc/greetd/wlgreet.toml` the session it starts (see `configs/system/stargate`). A greeter command that runs wlgreet needs `WLR_RENDERER=pixman` (see [the NVIDIA guide](guides/nvidia-drivers.md#login-screen-crashes-on-sway-112)).
 
 ### Add a user service
 

@@ -83,6 +83,18 @@ export WLR_NO_HARDWARE_CURSORS=1
 
 This machine also has an AMD iGPU. If wlroots picks it as the primary device, pin the NVIDIA card with `WLR_DRM_DEVICES=/dev/dri/cardN`. `ls -l /dev/dri/by-path` shows which card is which.
 
+## Login screen crashes on Sway 1.12
+
+This affects any host that uses wlgreet, with any GPU. Sway 1.12 announces pixel formats (`BG48`, `BGRH`) that wlgreet 0.5.0's Wayland library doesn't know, and wlgreet aborts:
+
+```
+[wayland-client error] Attempted to dispatch unknown opcode 0 for wl_shm, aborting.
+```
+
+After a few crashes systemd stops restarting greetd, so there is no login screen. Sway doesn't announce those formats when it draws with the CPU, so the greeter's `command` in `configs/system/<hostname>/etc/greetd/config.toml` starts with `env WLR_RENDERER=pixman`. Don't add it to `wlgreet.toml`: that is your session, which should use the GPU.
+
+On a machine that uses wlgreet, run `encamp sync pull` and `encamp apply desktop config-system` **before** upgrading Sway. If the login screen is already broken, log in on a TTY (Ctrl+Alt+F3), run the same two commands and reboot. `sway` (`sway --unsupported-gpu` with NVIDIA) starts the desktop from the TTY in the meantime.
+
 ## Checking the apt signing keys by hand
 
 Apt checks every package index against Debian's archive keys. To compare the installed keys with the fingerprints Debian publishes at <https://ftp-master.debian.org/keys.html>:
@@ -174,4 +186,4 @@ Try the software renderer before launching Sway:
 export WLR_RENDERER=pixman
 ```
 
-It's slower, but it avoids the Mesa code path that crashes. To start Sway through greetd with it, change the `command` in `configs/system/stargate/etc/greetd/wlgreet.toml` to `env WLR_RENDERER=pixman sway` (and the greeter's in `config.toml` the same way), then run `encamp apply desktop config-system`.
+It's slower, but it avoids the Mesa code path that crashes. To start Sway through greetd with it, change the `command` in `configs/system/stargate/etc/greetd/wlgreet.toml` to `env WLR_RENDERER=pixman sway` (the greeter's `config.toml` already does this), then run `encamp apply desktop config-system`.
