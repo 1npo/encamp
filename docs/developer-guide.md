@@ -13,6 +13,7 @@ How to maintain encamp. To use it, see the [user guide](user-guide.md).
   - [Add a user config](#add-a-user-config)
   - [Add a system config](#add-a-system-config)
   - [Add a user service](#add-a-user-service)
+  - [Add a system service](#add-a-system-service)
   - [Add a target](#add-a-target)
   - [Add a command](#add-a-command)
 - [Testing](#testing)
@@ -172,7 +173,11 @@ For greetd, `etc/greetd/config.toml` sets the greeter and `etc/greetd/wlgreet.to
 3. A missing unit file stops the step, so keep the name exact.
 4. Update [Targets](user-guide.md#targets), including anything the service needs.
 
-`install_system_services` exists, but no target calls it.
+### Add a system service
+
+1. Put the unit in `configs/system/<hostname>/etc/systemd/system/`. `config-system` copies it to `/etc`.
+2. The target's `services()` must run `install_system_services`, which enables every `.service` file in that host's folder. It doesn't start them. Only `headless-workstation` calls it.
+3. Update [Targets](user-guide.md#targets).
 
 ### Add a target
 

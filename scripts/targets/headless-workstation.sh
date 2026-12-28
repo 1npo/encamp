@@ -38,5 +38,5 @@ services() {
         cmg-util.timer
     )
     run_step install_user_services "" "${USER_SERVICES[@]}"
-    # run_step install_system_services
+    run_step install_system_services ""
 }
