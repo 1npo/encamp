@@ -332,11 +332,11 @@ See the [secrets guide](guides/secrets.md).
 
 Each script in [`scripts/targets/`](../scripts/targets/) is the full list of what it installs.
 
-| Target | Packages | User configs | User services |
+| Target | Packages | User configs | Services |
 |---|---|---|---|
 | `base` | Command-line tools, Rust, uv, Python libraries, Node (fnm), Bitwarden CLI, Neovim, Claude Code, skills, scripts, figlet fonts | Git, zsh, Neovim, tmux, SSH, GnuPG and other shell tools | `ssh-agent` |
 | `desktop` | The latest Sway (built from source), wlgreet, kitty, VS Code, Steam, Obsidian, Claude Desktop, Noctalia, NVIDIA drivers (if there is an NVIDIA GPU), greetd | DankMaterialShell, fuzzel, kitty, niri, irssi, Sway, Noctalia | None |
-| `headless-workstation` | irssi, rtorrent, .NET runtime and SDK | irssi | `cmg-util` and its timer |
+| `headless-workstation` | irssi, rtorrent, .NET runtime and SDK | irssi | `cmg-util` and its timer; on `diatom`, the `sonarqube` system service |
 | `lan-services` | PostgreSQL, nginx, restic, pypiserver, Proton Mail Bridge, Ubooquity, Google Cloud CLI | cannalerts, gmail-joy, goldman, and the NAS, Gmail and Google Calendar backups | Ubooquity, Proton Mail Bridge and its forwarder, gmail-joy, cannalerts, and the NAS, Gmail and Google Calendar backups |
 
 Some services need things encamp doesn't set up:
@@ -344,12 +344,24 @@ Some services need things encamp doesn't set up:
 | Service | Needs |
 |---|---|
 | `cmg-util` | A checkout of the project at `/home/nick/dev/projects/cmg-util` |
+| `sonarqube` | One run of [`sonarqube.sh`](https://github.com/1npo/scripts/blob/main/scripts/sonarqube.sh), which installs Docker and writes `/etc/sonarqube` |
 | `gmail-joy` | `~/.local/bin/gmail-joy` and `~/.config/gmail-joy/env` |
 | `cannalerts` | `~/.local/bin/cannalerts` |
 | `protonmail-bridge` | A signed-in Proton account |
 | `socat-protonmail-bridge` | The host address `192.168.1.5` |
 | `backup-nas` | The `pass` entries named in `~/.config/backup-nas/config.toml`, and an SSH key loaded in the agent |
 | `backup-gmail`, `backup-gcal` | A config, a Google sign-in and an unlocked GPG key: see [Gmail and Google Calendar backups](https://github.com/1npo/scripts/blob/main/docs/google-backups.md) |
+
+`sonarqube` serves `http://diatom:9000` to the LAN over plain HTTP. To set it up on `diatom`:
+
+```sh
+~/.local/bin/scripts/scripts/sonarqube.sh   # then log in as admin/admin and change the password
+encamp apply headless-workstation config-system
+encamp apply headless-workstation services
+sudo systemctl start sonarqube
+```
+
+`services` enables system services but doesn't start them.
 
 ## Configuration
 

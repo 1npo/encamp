@@ -1,0 +1,21 @@
+[Unit]
+Description=SonarQube Community Build (Docker Compose)
+Documentation=https://github.com/1npo/scripts
+# scripts/sonarqube.sh (from 1npo/scripts) writes the compose file and installs Docker.
+ConditionPathExists=/etc/sonarqube/compose.yaml
+Requires=docker.service
+Wants=network-online.target
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/docker compose --project-directory /etc/sonarqube up -d
+ExecStop=/usr/bin/docker compose --project-directory /etc/sonarqube stop
+# The first start downloads the images.
+TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
