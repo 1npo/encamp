@@ -21,3 +21,12 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.opt_local.cinoptions = ":0,l1,t0,(0" -- case labels not indented, etc.
   end,
 })
+
+-- Don't insert newlines at textwidth while typing Markdown (`gq` still reflows to it).
+-- "c" is needed too, since Vim treats list items and blockquotes as comments.
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "markdown",
+  callback = function()
+    vim.opt_local.formatoptions:remove({ "t", "c" })
+  end,
+})
