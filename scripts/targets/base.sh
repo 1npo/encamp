@@ -76,6 +76,7 @@ packages() {
     run_step install_via_pip "" "${PACKAGES_PIP[@]}"
     run_step install_fnm fnm
     run_step install_bitwarden bw
+    run_step install_gcloud gcloud
     run_step install_neovim nvim "deb"
     run_step install_claude claude
     run_step install_skills ""

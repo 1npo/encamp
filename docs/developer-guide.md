@@ -244,7 +244,7 @@ The version is in `VERSION`, in `MAJOR.MINOR.PATCH` form. A release is a `chore/
 - **Stow can link a whole directory.** New files a program writes there, including keys, land in the repository. `.gitignore` covers the known ones.
 - **`run_step` with no check command** (`run_step install_system_configs`) passes the function its own name as an argument. It works because those functions ignore arguments.
 - **Pass `run_step` a second argument**, `""` if there is no check command. `encamp updates` reads it to tell whether an app is installed.
-- **`ubooquity` and `gcloud` run every time**, since they have no check command.
+- **`ubooquity` runs every time**, since it has no check command.
 - **Empty `USER_SERVICES`** returns early, so `desktop` doesn't enable lingering by itself.
 
 ## LLM prompts

@@ -219,14 +219,25 @@ install_dms() (
     curl -fsSL https://install.danklinux.com | sh
 )
 
+GCLOUD_KEYRING="/usr/share/keyrings/cloud.google.gpg"
+GCLOUD_APT_LIST="/etc/apt/sources.list.d/google-cloud-sdk.list"
+
 install_gcloud() (
+    set -o pipefail
+    repo="deb [signed-by=${GCLOUD_KEYRING}] https://packages.cloud.google.com/apt cloud-sdk main"
+
     sudo apt update
     sudo apt upgrade
     sudo apt install ca-certificates gnupg curl
-    curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | sudo gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg
-    echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | sudo tee -a /etc/apt/sources.list.d/google-cloud-sdk.list
-    sudo apt-get update && sudo apt-get install google-cloud-cli
-    gcloud --version
+    # Add the key and the repository only if they're missing, so that a re-run doesn't duplicate them
+    if [[ ! -s "$GCLOUD_KEYRING" ]]; then
+        curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg |
+            sudo gpg --yes --dearmor -o "$GCLOUD_KEYRING" || return 1
+    fi
+    if ! grep -qxF "$repo" "$GCLOUD_APT_LIST" 2>/dev/null; then
+        echo "$repo" | sudo tee -a "$GCLOUD_APT_LIST" || return 1
+    fi
+    sudo apt-get update && sudo apt-get install google-cloud-cli && gcloud --version
 )
 
 install_noctalia() {
