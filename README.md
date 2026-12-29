@@ -45,6 +45,21 @@ encamp apply desktop
 | `encamp guides [list\|<name>]` | Browse or read the setup guides |
 | `encamp secrets <command>` | Manage secrets in a `pass` store |
 
+`encamp updates` lists the updates for the software your applied targets install. It needs no `sudo` and installs nothing (excerpt):
+
+```text
+$ encamp updates
+===> Checking for updates (targets: base, headless-workstation)...
+PACKAGE          INSTALLED   LATEST
+uv               0.11.19     0.14.0
+pandas           3.0.3       3.1.2
+bitwarden-cli    2025.11.0   2026.11.2
+dotnet-sdk-10.0  10.0.403-1  10.0.405-1
+===> To install the updates, run: encamp updates apply
+```
+
+`encamp updates apply` lists them, asks, then installs them all. See [encamp updates](docs/user-guide.md#encamp-updates).
+
 ## Install
 
 You need Debian and an account that can use `sudo`.
