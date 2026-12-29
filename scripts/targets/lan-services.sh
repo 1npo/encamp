@@ -37,7 +37,6 @@ packages() {
     run_step install_via_pip "" "${PACKAGES_PIP[@]}"
     run_step install_proton_bridge proton-bridge
     run_step install_ubooquity ""
-    run_step install_gcloud ""
 }
 
 config_user() {
