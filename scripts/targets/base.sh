@@ -79,6 +79,7 @@ packages() {
     run_step install_gcloud gcloud
     run_step install_neovim nvim "deb"
     run_step install_claude claude
+    run_step install_antigravity agy
     run_step install_skills ""
     run_step install_user_scripts ""
     run_step install_figlet_fonts ""

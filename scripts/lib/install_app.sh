@@ -37,6 +37,20 @@ install_claude() {
     curl -fsSL https://claude.ai/install.sh | bash
 }
 
+install_antigravity() {
+    # Installs the Antigravity CLI (agy) to ~/.local/bin with Google's installer, which checks the download's SHA-512.
+    # The installer ends with `agy install`, which appends to ~/.zshrc, a link into this repository. A throwaway HOME
+    # takes that edit instead; ~/.local/bin is already on PATH.
+    local scratch status
+    scratch=$(mktemp -d) || return 1
+    curl -fsSL -o "${scratch}/install.sh" https://antigravity.google/cli/install.sh &&
+        HOME="$scratch" bash "${scratch}/install.sh" --dir "$BIN_DIR"
+    status=$?
+    rm -rf "$scratch"
+    (( status == 0 )) && log "agy is in ${BIN_DIR} (the installer above names its throwaway HOME)"
+    return $status
+}
+
 install_claude_desktop() {
     # Installs Anthropic's official Claude Desktop (beta) from their apt repo, not a community repackaging.
     # https://code.claude.com/docs/en/desktop-linux
@@ -625,6 +639,13 @@ outdated_claude() {
         "$(curl -fsSL --max-time 30 https://downloads.claude.ai/claude-code-releases/latest)"
 }
 update_claude() { claude update; }
+
+outdated_antigravity() {
+    local manifest="https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests"
+    report_outdated antigravity "$(agy --version)" \
+        "$(curl -fsSL --max-time 30 "${manifest}/linux_$(dpkg --print-architecture).json" | jq -r '.version // empty')"
+}
+update_antigravity() { agy update; }
 
 outdated_skills() { outdated_git_clone skills "$SKILLS_DIR"; }
 outdated_user_scripts() { outdated_git_clone user-scripts "$USER_SCRIPTS_DIR"; }

@@ -334,7 +334,7 @@ Each script in [`scripts/targets/`](../scripts/targets/) is the full list of wha
 
 | Target | Packages | User configs | Services |
 |---|---|---|---|
-| `base` | Command-line tools, Rust, uv, Python libraries, Node (fnm), Bitwarden CLI, Google Cloud CLI, Neovim, Claude Code, skills, scripts, figlet fonts | Git, zsh, Neovim, tmux, SSH, GnuPG and other shell tools | `ssh-agent` |
+| `base` | Command-line tools, Rust, uv, Python libraries, Node (fnm), Bitwarden CLI, Google Cloud CLI, Neovim, Claude Code, Antigravity CLI (`agy`), skills, scripts, figlet fonts | Git, zsh, Neovim, tmux, SSH, GnuPG and other shell tools | `ssh-agent` |
 | `desktop` | The latest Sway (built from source), wlgreet, kitty, VS Code, Steam, Obsidian, Claude Desktop, Noctalia, NVIDIA drivers (if there is an NVIDIA GPU), greetd | DankMaterialShell, fuzzel, kitty, niri, irssi, Sway, Noctalia | None |
 | `headless-workstation` | irssi, rtorrent, .NET runtime and SDK | irssi | `cmg-util` and its timer; on `diatom`, the `sonarqube` system service |
 | `lan-services` | PostgreSQL, nginx, restic, pypiserver, Proton Mail Bridge, Ubooquity | cannalerts, gmail-joy, goldman, and the NAS, Gmail and Google Calendar backups | Ubooquity, Proton Mail Bridge and its forwarder, gmail-joy, cannalerts, and the NAS, Gmail and Google Calendar backups |
